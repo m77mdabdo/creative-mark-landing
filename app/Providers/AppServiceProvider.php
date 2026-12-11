@@ -21,10 +21,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('manage-leads', fn (User $user) => (bool) $user->is_admin);
 
-        // Booking form: 10/min per visitor IP, 600/min for the whole site (protects the DB from floods).
+        // Booking form: 10/min per visitor IP, 600/min for the whole site (both from .env) (protects the DB from floods).
         RateLimiter::for('leads', fn (Request $r) => [
-            Limit::perMinute(10)->by('ip:'.$r->ip())->response(fn () => response()->json(['ok' => false, 'error' => 'rate_limited'], 429)),
-            Limit::perMinute(600)->by('global-leads'),
+            Limit::perMinute(config('landing.rate_limit_per_ip'))->by('ip:'.$r->ip())->response(fn () => response()->json(['ok' => false, 'error' => 'rate_limited'], 429)),
+            Limit::perMinute(config('landing.rate_limit_global'))->by('global-leads')->response(fn () => response()->json(['ok' => false, 'error' => 'rate_limited'], 429)),
         ]);
 
         RateLimiter::for('login', fn (Request $r) => Limit::perMinute(5)->by(strtolower((string) $r->input('email')).'|'.$r->ip()));

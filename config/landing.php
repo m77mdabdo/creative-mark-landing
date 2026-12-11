@@ -4,6 +4,8 @@ return [
     'wa_number' => preg_replace('/\D/', '', (string) env('LANDING_WA_NUMBER', '966500000000')),
 
     'min_fill_ms' => 3000,
+    'rate_limit_per_ip' => (int) env('LEADS_RATE_LIMIT_PER_IP', 10),     // per minute
+    'rate_limit_global' => (int) env('LEADS_RATE_LIMIT_GLOBAL', 600),   // per minute, whole site
     'duplicate_window_hours' => 24,
     'same_phone_guard_seconds' => 60,
     'noindex' => (bool) env('LANDING_NOINDEX', true),
