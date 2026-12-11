@@ -48,7 +48,7 @@ function setup() {
   const dash = buildDashboard_(ss);
   // tidy: order tabs, drop the default empty sheet
   [S.dash, S.tracker, S.team, S.raw].forEach((n, i) => { ss.setActiveSheet(ss.getSheetByName(n)); ss.moveActiveSheet(i + 1); });
-  ['Sheet1', 'ورقة1'].forEach(n => { const sh = ss.getSheetByName(n); if (sh && ss.getSheets().length > 4) ss.deleteSheet(sh); });
+  ss.getSheets().filter(sh => !Object.values(S).includes(sh.getName()) && sh.getLastRow() === 0 && sh.getLastColumn() === 0).forEach(sh => ss.deleteSheet(sh));
   ss.setActiveSheet(dash);
   SpreadsheetApp.flush();
   ensureSecret_();
