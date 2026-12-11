@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreLeadRequest;
+use App\Services\LeadService;
+use App\Services\SheetSync;
+use App\Mail\NewLeadMail;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class LeadController extends Controller
+{
+    public function store(StoreLeadRequest $request, LeadService $leads): JsonResponse
+    {
+        $d = $request->validated();
+
+        // Honeypot filled: answer like a success so bots learn nothing, store nothing.
+        if (filled($d['site'] ?? null)) {
+            return response()->json(['ok' => true, 'id' => 'ignored']);
+        }
+        if ((int) $d['fillMs'] < config('landing.min_fill_ms')) {
+            return response()->json(['ok' => false, 'error' => 'too_fast'], 422);
+        }
+
+        ['lead' => $lead, 'replayed' => $replayed] = $leads->store($d, $request->ip());
+
+        if (! $replayed) {
+            $id = $lead->id;
+            // Runs after the visitor already has the answer.
+            dispatch(function () use ($id) {
+                try {
+                    app(SheetSync::class)->syncPending(limit: 50);
+                } catch (\Throwable $e) {
+                    Log::warning('sheet sync after lead failed', ['lead' => $id, 'e' => $e->getMessage()]);
+                }
+                if ($to = config('landing.notify_email')) {
+                    try {
+                        Mail::to($to)->send(new NewLeadMail(\App\Models\Lead::with('rep')->find($id)));
+                    } catch (\Throwable $e) {
+                        Log::warning('lead email failed', ['lead' => $id, 'e' => $e->getMessage()]);
+                    }
+                }
+            })->afterResponse();
+        }
+
+        return response()->json([
+            'ok' => true,
+            'id' => $lead->code,
+            'duplicate' => $lead->is_duplicate || $replayed,
+        ]);
+    }
+
+    public function token(): JsonResponse
+    {
+        return response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store');
+    }
+}

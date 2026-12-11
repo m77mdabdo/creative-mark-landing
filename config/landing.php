@@ -1,0 +1,39 @@
+<?php
+
+return [
+    'wa_number' => preg_replace('/\D/', '', (string) env('LANDING_WA_NUMBER', '966500000000')),
+
+    'min_fill_ms' => 3000,
+    'duplicate_window_hours' => 24,
+    'same_phone_guard_seconds' => 60,
+    'noindex' => (bool) env('LANDING_NOINDEX', true),
+
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'Creative Mark Admin'),
+        'email' => env('ADMIN_EMAIL', 'admin@example.com'),
+    ],
+
+    'notify_email' => env('LEADS_NOTIFY_EMAIL'),
+
+    'sheets' => [
+        'url' => env('SHEETS_WEBHOOK_URL'),
+        'secret' => env('SHEETS_WEBHOOK_SECRET'),
+        'batch' => 200,
+        'timeout' => 20,
+    ],
+
+    'pixels' => [
+        'meta' => env('META_PIXEL_ID'),
+        'tiktok' => env('TIKTOK_PIXEL_ID'),
+        'snap' => env('SNAP_PIXEL_ID'),
+        'google_ads' => env('GOOGLE_ADS_ID'),
+        'google_ads_label' => env('GOOGLE_ADS_LEAD_LABEL'),
+    ],
+
+    'social' => array_filter([
+        'instagram' => env('SOCIAL_INSTAGRAM'),
+        'facebook' => env('SOCIAL_FACEBOOK'),
+        'tiktok' => env('SOCIAL_TIKTOK'),
+        'linkedin' => env('SOCIAL_LINKEDIN'),
+    ]),
+];

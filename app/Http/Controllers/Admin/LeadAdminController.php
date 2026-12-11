@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateLeadRequest;
+use App\Models\Lead;
+use App\Models\Rep;
+use App\Support\LeadExporter;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+class LeadAdminController extends Controller
+{
+    private const FILTERS = ['q', 'status', 'source', 'city', 'activity', 'rep', 'from', 'to', 'dup'];
+
+    public function index(Request $request): View
+    {
+        $filters = $request->only(self::FILTERS);
+
+        // simplePaginate: no COUNT(*) over a million rows on every page view.
+        $leads = Lead::query()->with('rep:id,name')->filter($filters)
+            ->orderByDesc('id')->simplePaginate(50)->withQueryString();
+
+        $stats = Cache::remember('lead-stats', 60, function () {
+            $today = now('Asia/Riyadh')->startOfDay()->utc();
+
+            return [
+                'total' => Lead::count(),
+                'today' => Lead::where('created_at', '>=', $today)->count(),
+                'new' => Lead::where('status', 'new')->count(),
+                'unsynced' => Lead::whereNull('sheet_synced_at')->count(),
+            ];
+        });
+
+        return view('admin.leads', [
+            'leads' => $leads,
+            'filters' => $filters,
+            'stats' => $stats,
+            'reps' => Rep::orderBy('name')->get(['id', 'name', 'active']),
+        ]);
+    }
+
+    public function update(UpdateLeadRequest $request, Lead $lead): RedirectResponse
+    {
+        $lead->update($request->validated());
+
+        return back()->with('ok', 'تم حفظ '.$lead->code);
+    }
+
+    public function export(Request $request, LeadExporter $exporter): BinaryFileResponse
+    {
+        @set_time_limit(0);
+        $path = storage_path('app/private/exports/leads-'.now('Asia/Riyadh')->format('Y-m-d-His').'-'.bin2hex(random_bytes(3)).'.xlsx');
+        $exporter->toXlsx(Lead::query()->filter($request->only(self::FILTERS)), $path);
+
+        return response()->download($path, basename($path))->deleteFileAfterSend();
+    }
+}

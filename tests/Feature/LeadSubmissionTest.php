@@ -1,0 +1,171 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Lead;
+use App\Models\Rep;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class LeadSubmissionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function payload(array $o = []): array
+    {
+        return array_merge([
+            'clientId' => (string) Str::uuid(),
+            'name' => 'محمد علي', 'company' => 'شركة الاختبار', 'email' => 'm@example.com', 'phone' => '0551234567',
+            'hasCo' => 'no', 'sub' => 'no', 'city' => 'riyadh', 'act' => 'tech',
+            'site' => '', 'fillMs' => 5000, 'lang' => 'ar', 'source' => 'meta', 'device' => 'mobile',
+            'utm_source' => 'facebook', 'utm_campaign' => 'test1', 'clickId' => 'ABC', 'page' => 'https://x.test/?utm_source=meta',
+        ], $o);
+    }
+
+    public function test_landing_page_renders_with_form_and_whatsapp(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('احجز استشارتك')
+            ->assertSee('id="bf"', false)
+            ->assertSee('https://wa.me/966500000000', false)
+            ->assertSee('name="csrf-token"', false)
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_privacy_page_renders(): void
+    {
+        $this->get('/privacy')->assertOk()->assertSee('سياسة الخصوصية');
+    }
+
+    public function test_valid_lead_is_saved_with_normalised_phone_and_arabic_export_values(): void
+    {
+        $res = $this->postJson('/leads', $this->payload())->assertOk()->assertJson(['ok' => true]);
+        $this->assertMatchesRegularExpression('/^CM-\d{8}-[2-9A-HJ-NP-Z]{6}$/', $res->json('id'));
+
+        $lead = Lead::sole();
+        $this->assertSame('+966551234567', $lead->phone);
+        $this->assertSame('meta', $lead->source);
+        $this->assertSame('test1', $lead->utm_campaign);
+        $this->assertSame('ABC', $lead->click_id);
+        $this->assertFalse($lead->is_duplicate);
+        $this->assertSame('new', $lead->status);
+
+        $row = array_combine(Lead::SHEET_HEADERS, $lead->toSheetRow());
+        $this->assertSame('الرياض', $row['المدينة']);
+        $this->assertSame('تقنية وبرمجة', $row['النشاط']);
+        $this->assertSame('لا', $row['شركة مسجلة؟']);
+        $this->assertSame('جديد', $row['الحالة']);
+    }
+
+    public function test_english_page_still_stores_codes_and_lang_en(): void
+    {
+        $this->postJson('/leads', $this->payload(['lang' => 'en']))->assertOk();
+        $lead = Lead::sole();
+        $this->assertSame('en', $lead->lang);
+        $this->assertSame('الرياض', $lead->toSheetRow()[8]);
+    }
+
+    public function test_invalid_fields_are_reported_with_input_ids(): void
+    {
+        $this->postJson('/leads', $this->payload(['name' => 'x', 'email' => 'abc@', 'phone' => '0451234567', 'city' => 'cairo']))
+            ->assertStatus(422)
+            ->assertJson(['ok' => false, 'error' => 'invalid'])
+            ->assertJsonFragment(['fields' => ['nm', 'em', 'ph', 'city']]);
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_all_empty_is_rejected(): void
+    {
+        $this->postJson('/leads', ['fillMs' => 5000])->assertStatus(422)->assertJson(['error' => 'invalid']);
+    }
+
+    public function test_honeypot_answers_ok_but_saves_nothing(): void
+    {
+        $this->postJson('/leads', $this->payload(['site' => 'http://spam']))->assertOk()->assertJson(['ok' => true, 'id' => 'ignored']);
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_too_fast_is_rejected(): void
+    {
+        $this->postJson('/leads', $this->payload(['fillMs' => 500]))->assertStatus(422)->assertJson(['error' => 'too_fast']);
+        $this->assertSame(0, Lead::count());
+    }
+
+    public function test_same_client_id_replayed_returns_same_code_and_one_row(): void
+    {
+        $p = $this->payload();
+        $a = $this->postJson('/leads', $p)->json('id');
+        $b = $this->postJson('/leads', $p)->json('id');
+        $this->assertSame($a, $b);
+        $this->assertSame(1, Lead::count());
+    }
+
+    public function test_double_click_with_new_client_id_within_a_minute_is_one_row(): void
+    {
+        $a = $this->postJson('/leads', $this->payload())->json('id');
+        $b = $this->postJson('/leads', $this->payload())->json('id');
+        $this->assertSame($a, $b);
+        $this->assertSame(1, Lead::count());
+    }
+
+    public function test_same_phone_after_a_minute_is_saved_and_flagged_duplicate(): void
+    {
+        $this->postJson('/leads', $this->payload())->assertOk();
+        $this->travel(2)->minutes();
+        $this->postJson('/leads', $this->payload())->assertOk()->assertJson(['duplicate' => true]);
+        $this->assertSame(2, Lead::count());
+        $this->assertTrue(Lead::latest('id')->first()->is_duplicate);
+
+        $this->travel(25)->hours();
+        $this->postJson('/leads', $this->payload())->assertOk();
+        $this->assertFalse(Lead::latest('id')->first()->is_duplicate);
+    }
+
+    public function test_round_robin_spreads_leads_evenly_over_active_reps(): void
+    {
+        Rep::create(['name' => 'A']); Rep::create(['name' => 'B']); Rep::create(['name' => 'C']);
+        Rep::create(['name' => 'Off', 'active' => false]);
+        for ($i = 0; $i < 6; $i++) {
+            $this->postJson('/leads', $this->payload(['phone' => '05512345'.($i + 10)]))->assertOk();
+        }
+        $counts = Lead::selectRaw('rep_id, count(*) c')->groupBy('rep_id')->pluck('c', 'rep_id')->all();
+        $this->assertSame([2, 2, 2], array_values($counts));
+        $this->assertSame(0, Lead::whereHas('rep', fn ($q) => $q->where('active', false))->count());
+    }
+
+    public function test_formula_like_text_is_stored_as_plain_text(): void
+    {
+        $this->postJson('/leads', $this->payload(['name' => '=HYPERLINK("http://x","x")']))->assertOk();
+        $this->assertSame('=HYPERLINK("http://x","x")', Lead::sole()->name); // xlsx writes it as an inline string, never a formula
+    }
+
+    public function test_unknown_source_falls_back_to_other_and_overlong_utm_is_rejected(): void
+    {
+        $this->postJson('/leads', $this->payload(['source' => 'evil<script>']))->assertOk();
+        $this->assertSame('other', Lead::sole()->source);
+        $this->postJson('/leads', $this->payload(['phone' => '0559999999', 'utm_term' => str_repeat('a', 151)]))->assertStatus(422);
+    }
+
+    public function test_emoji_and_mixed_scripts_are_kept(): void
+    {
+        $this->postJson('/leads', $this->payload(['name' => 'Ahmed أحمد 🚀']))->assertOk();
+        $this->assertSame('Ahmed أحمد 🚀', Lead::sole()->name);
+    }
+
+    public function test_rate_limit_per_ip(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/leads', $this->payload(['phone' => '0551111'.str_pad((string) $i, 3, '0', STR_PAD_LEFT)]))->assertOk();
+        }
+        $this->postJson('/leads', $this->payload(['phone' => '0552222222']))->assertStatus(429)->assertJson(['error' => 'rate_limited']);
+    }
+
+    public function test_csrf_is_enforced_outside_tests(): void
+    {
+        // Laravel skips CSRF in unit tests; prove the middleware is on the route.
+        $route = app('router')->getRoutes()->getByName('leads.store');
+        $this->assertContains('web', $route->gatherMiddleware());
+        $this->getJson('/leads/token')->assertOk()->assertJsonStructure(['token']);
+    }
+}
