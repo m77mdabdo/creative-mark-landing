@@ -71,7 +71,7 @@ See `docs/DEPLOY-HOSTINGER.md`.
 - [ ] «15,000 ريال … بدون رسوم مخفية» — does it include government fees?
 - [ ] «25 يوم» — guaranteed or average?
 - [ ] Exact licence wording («مرخصة من وزارة الاستثمار»)
-- [ ] Licensed hero video (current one has a creator's watermark)
+- [x] Hero video replaced with a 4K Pexels clip (free commercial licence, see public/img/CREDITS.md); swap in own footage later if wanted
 - [ ] Real client reviews with consent, then `reviews_are_samples => false`
 - [ ] Egyptian vs Modern Standard Arabic wording
 - [ ] Original logo file (currently drawn in code)

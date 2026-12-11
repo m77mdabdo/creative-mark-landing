@@ -1,13 +1,17 @@
 @extends('layouts.site')
 
 @push('head')
-<link rel="preload" as="image" href="{{ $asset('img/video-poster.webp') }}" fetchpriority="high">
+<link rel="preload" as="image" href="{{ $asset('img/hero-1080x1920-poster.webp') }}" media="(max-width: 820px)" fetchpriority="high">
+<link rel="preload" as="image" href="{{ $asset('img/hero-1920-poster.webp') }}" media="(min-width: 821px)" fetchpriority="high">
 @endpush
 
 @section('body')
 <section class="hero" id="top">
-  <img class="poster" fetchpriority="high" src="{{ $asset('img/video-poster.webp') }}" alt="">
-  <video id="vid" autoplay muted loop playsinline preload="metadata" poster="{{ $asset('img/video-poster.webp') }}" aria-hidden="true"><source src="{{ $asset('video/riyadh-night.mp4') }}" type="video/mp4"></video>
+  <picture class="poster-wrap">
+    <source media="(max-width: 820px)" srcset="{{ $asset('img/hero-1080x1920-poster.webp') }}">
+    <img class="poster" fetchpriority="high" src="{{ $asset('img/hero-1920-poster.webp') }}" alt="" width="1920" height="1012">
+  </picture>
+  <video id="vid" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-mobile="{{ $asset('video/hero-1080x1920.mp4') }}" data-desktop="{{ $asset('video/hero-1920.mp4') }}"></video>
 
   <div class="wrap top">
     <a class="wa-top" id="waTop" data-wa href="{{ $waLink }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c.2 2.4 2.9 5.1 5.3 5.6l1.3-1.3 2 .9-.4 1.8c-3.9.4-8.4-3.8-8.6-7.8l1.8-.4.9 2z"/></svg><span class="t" data-t="waTop">تواصل مع مستشارينا الآن</span></a>
@@ -69,7 +73,7 @@
 </section>
 
 <section class="journey">
-  <img class="bgimg" src="{{ $asset('img/riyadh-night.webp') }}" alt="" loading="lazy">
+  <img class="bgimg" src="{{ $asset('img/riyadh-library-night-1280.webp') }}" srcset="{{ $asset('img/riyadh-library-night-1280.webp') }} 1280w, {{ $asset('img/riyadh-library-night-2560.webp') }} 2560w" sizes="100vw" alt="" loading="lazy" decoding="async">
   <div class="wrap">
     <h2 class="h2" data-t="jT">رحلتنا معك في تأسيس شركتك</h2>
     <ol class="steps" id="steps"></ol>

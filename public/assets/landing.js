@@ -261,8 +261,21 @@ if (!reduce) setInterval(() => { $('bub').classList.remove('on'); setTimeout(() 
 
 /* ---------------- video: only while visible; poster stays if autoplay is blocked ---------------- */
 const v = $('vid');
-if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
-else if ('IntersectionObserver' in window) { new IntersectionObserver(es => { es[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe($('top')); }
+// One video per screen shape: portrait 1080x1920 for phones, 1920x1012 for wider screens. Poster image stays until it plays.
+const mq = matchMedia('(max-width: 820px)');
+function pickVideo() {
+  if (reduce) return;
+  const want = mq.matches ? v.dataset.mobile : v.dataset.desktop;
+  if (v.dataset.cur === want) return;
+  v.dataset.cur = want; v.classList.remove('on'); v.src = want; v.load();
+}
+v.addEventListener('playing', () => v.classList.add('on'));
+if (reduce) { v.removeAttribute('autoplay'); v.remove(); }
+else {
+  pickVideo(); (mq.addEventListener ? mq.addEventListener('change', pickVideo) : mq.addListener(pickVideo));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { es[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe($('top'));
+  else v.play().catch(() => {});
+}
 
 render();
 })();
