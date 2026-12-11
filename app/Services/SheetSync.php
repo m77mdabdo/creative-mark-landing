@@ -46,7 +46,8 @@ class SheetSync
                     ->post(config('landing.sheets.url'), [
                         'secret' => config('landing.sheets.secret'),
                         'headers' => Lead::SHEET_HEADERS,
-                        'rows' => $leads->map->toSheetRow()->all(),
+                        'rows' => $leads->map->toSheetRow()->all(),      // → "Raw Log" tab (every field)
+                        'leads' => $leads->map->toTrackerRecord()->all(), // → "Sales Tracker" tab
                     ]);
 
                 $json = $res->json();

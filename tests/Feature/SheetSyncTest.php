@@ -33,6 +33,9 @@ class SheetSyncTest extends TestCase
         Http::fake(function ($req) {
             $this->assertSame('s3cret', $req['secret']);
             $this->assertCount(26, $req['headers']);
+            $this->assertCount(count($req['rows']), $req['leads']);
+            $this->assertSame(['id', 'created', 'name', 'phone', 'market', 'email', 'company', 'registered', 'subsidiary', 'city', 'activity', 'score', 'quality', 'source', 'campaign', 'ad', 'duplicate', 'lang'], array_keys($req['leads'][0]));
+            $this->assertSame('KSA', $req['leads'][0]['market']);
 
             return Http::response(['ok' => true, 'codes' => array_map(fn ($r) => $r[1], $req['rows'])]);
         });

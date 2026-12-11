@@ -65,6 +65,33 @@ class Lead extends Model
         return $q;
     }
 
+    /** Structured record for the Google Sheet "Sales Tracker" (labels in Arabic, quality in English like the sales team uses). */
+    public function toTrackerRecord(): array
+    {
+        $score = \App\Support\LeadScore::score($this);
+
+        return [
+            'id' => $this->code,
+            'created' => $this->created_at->timezone('Asia/Riyadh')->format('Y-m-d H:i:s'),
+            'name' => $this->name,
+            'phone' => $this->phone,
+            'market' => \App\Support\LeadScore::market($this->phone),
+            'email' => $this->email,
+            'company' => $this->company,
+            'registered' => LeadOptions::label(LeadOptions::YES_NO, $this->has_company),
+            'subsidiary' => LeadOptions::label(LeadOptions::YES_NO, $this->has_subsidiary),
+            'city' => LeadOptions::label(LeadOptions::CITIES, $this->city),
+            'activity' => LeadOptions::label(LeadOptions::ACTIVITIES, $this->activity),
+            'score' => $score,
+            'quality' => \App\Support\LeadScore::tier($score),
+            'source' => $this->source,
+            'campaign' => (string) $this->utm_campaign,
+            'ad' => (string) $this->utm_content,
+            'duplicate' => $this->is_duplicate ? 'نعم' : 'لا',
+            'lang' => $this->lang,
+        ];
+    }
+
     /** One row exactly as it appears in the Google Sheet and the Excel export. */
     public function toSheetRow(): array
     {

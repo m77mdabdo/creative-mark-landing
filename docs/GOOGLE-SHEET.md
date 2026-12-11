@@ -1,16 +1,27 @@
-# Google Sheet sync (optional)
+# Google Sheet — "Creative Mark | Landing Leads & Sales"
 
-The database (MySQL) is the source of truth. Every lead is saved there first; the visitor sees "تم حجز استشارتك" only after that.
-Then `leads:sync-sheet` (every minute via the scheduler, and right after each booking) pushes rows that are not in the sheet yet.
-A row is marked synced only when Apps Script returns its code, so if Google is down nothing is lost — it is retried next minute.
+Built to match the sales team's existing Meta-leads workbook (Dashboard / Sales Tracker / Sales Team + raw tab), in Creative Mark black & gold.
 
-1. Create a Google Sheet on the company account (not a personal one), e.g. «Creative Mark — Landing Leads».
-2. Extensions → Apps Script → paste `google-apps-script/Code.gs`.
-3. Project Settings → Script properties → `SECRET` = a long random string (e.g. `php -r 'echo bin2hex(random_bytes(24));'`).
-4. Run `setup()` once, accept permissions.
-5. Deploy → New deployment → Web app → Execute as **Me**, Who has access **Anyone** → copy the `/exec` URL.
-6. In `.env`: `SHEETS_WEBHOOK_URL=<exec url>` and `SHEETS_WEBHOOK_SECRET=<same secret>` → `php artisan config:clear`.
-7. Test: `php artisan leads:sync-sheet` → `Synced N lead(s).`
+| Tab | What it is |
+|---|---|
+| **Dashboard** | Live formulas: Total / Today / Hot / Interested / Won / Unassigned cards, Lead quality, Market (from phone code), Ad source, City, Activity, Sales pipeline (9 statuses), Sales team performance (assigned, contacted, interested, won, contact %, interest %, avg score), 4 charts, and the scoring rules. |
+| **Sales Tracker** | One row per booking. Landing fills: Lead ID, Created, Name, Phone, WhatsApp link, Market, Email, Company, Registered Co., Subsidiary, City, Activity, Score, Quality, Source, Campaign, Ad, Duplicate?, Page Lang. Sales fill: **Assigned To** (dropdown), **Sales Status** (dropdown), **Sales Notes**. *Status Updated* is stamped automatically when the status changes. |
+| **Sales Team** | Names (col A) feed the Assigned To dropdown and the automatic round-robin (only ticked *Active* members get new leads). |
+| **Raw Log** | Every field the landing page captured (UTMs, click id, page URL, referrer, device, user agent). |
 
-**Limits:** a Google Sheet holds 10 million cells. With 26 columns that is ~380k rows. For bigger volumes use the dashboard's **تنزيل Excel** (streams up to Excel's 1,048,575-row limit) or `php artisan leads:export`.
-After any change to Code.gs: Deploy → Manage deployments → Edit → New version (URL stays the same).
+**Lead score (0–100)** — computed in Laravel (`app/Support/LeadScore.php`): base 20 · registered company +25 · other/subsidiary company +15 · specific city +15 (undecided +5) · specific activity +10 (other +5) · Saudi number +15 (other +5). Hot ≥ 70 · Warm 45–69 · Cold < 45.
+
+## How data flows
+Laravel saves every booking in MySQL first (the visitor sees «تم حجز استشارتك» only after that). `leads:sync-sheet` (scheduler, every minute + right after each booking) pushes rows that aren't in the sheet yet. A lead is marked synced only when the sheet confirms its Lead ID, so nothing is lost if Google is down, and retries never create duplicates.
+
+## Setup (once)
+1. Sheet → Extensions → Apps Script → paste `google-apps-script/Code.gs` → Save.
+2. Run **setup** → Review permissions → Advanced → Go to project → Allow. It builds all tabs and creates the shared secret inside your Google account; the execution log prints `SHEETS_WEBHOOK_SECRET=…`.
+3. Deploy → New deployment → **Web app** → Execute as **Me** · Who has access **Anyone** → copy the `/exec` URL.
+4. In the landing `.env`: `SHEETS_WEBHOOK_URL=<exec url>` and the `SHEETS_WEBHOOK_SECRET=…` line from step 2 → `php artisan config:clear`.
+5. Test: `php artisan leads:sync-sheet` → `Synced N lead(s).`
+
+Re-running `setup` is safe: it rebuilds the Dashboard and formatting and never touches lead rows or the secret.
+After any code change: Deploy → Manage deployments → Edit → Version: **New version** (URL stays the same).
+
+**Limit:** a Google Sheet holds 10 million cells (~380k leads across these tabs). For bigger exports use the dashboard's «تنزيل Excel» or `php artisan leads:export`.
