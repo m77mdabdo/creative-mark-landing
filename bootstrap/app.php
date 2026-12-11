@@ -15,8 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.leads.index'));
-        // Hostinger / Cloudflare sit in front of PHP: trust their forwarded IP so per-IP throttling works.
-        $middleware->trustProxies(at: '*');
+        // Only trust X-Forwarded-For from proxies you name (e.g. Cloudflare). Trusting everyone would let
+        // a bot fake its IP and skip the per-IP limit. Empty = use the real connection IP.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Lead endpoint always answers JSON, even on 419 / 429 / 500.
