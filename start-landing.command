@@ -34,4 +34,4 @@ php artisan schedule:work >/dev/null 2>&1 &   # pushes new leads to the Google S
 SCHED=$!
 trap 'kill $SCHED 2>/dev/null' EXIT
 (sleep 2; open "http://localhost:$PORT") &
-PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=$PORT
+PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=$PORT --no-reload
