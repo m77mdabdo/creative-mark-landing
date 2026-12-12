@@ -89,7 +89,13 @@
   <div class="wrap">
     <a class="brand" href="#top"><span class="w">Creative</span><span class="w">Mark</span><small>Creating The Future</small></a>
     @include('partials.social')
-    <div class="links"><a href="{{ route('privacy') }}" data-t="privacy">سياسة الخصوصية</a></div>
+    @php($links = config('landing.links'))
+    <div class="links">
+      @isset($links['profile'])<a href="{{ $links['profile'] }}" target="_blank" rel="noopener" data-t="lnkProfile">ملف الشركة (PDF)</a>@endisset
+      @isset($links['site'])<a href="{{ $links['site'] }}" target="_blank" rel="noopener" data-t="lnkSite">موقعنا</a>@endisset
+      @isset($links['check'])<a href="{{ $links['check'] }}" target="_blank" rel="noopener" data-t="lnkCheck">اختبار جاهزية الاستثمار</a>@endisset
+      <a href="{{ route('privacy') }}" data-t="privacy">سياسة الخصوصية</a>
+    </div>
     <small>© {{ date('Y') }} Creative Mark — <span data-t="city">الرياض، المملكة العربية السعودية</span></small>
   </div>
 </footer>

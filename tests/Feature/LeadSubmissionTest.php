@@ -192,4 +192,17 @@ class LeadSubmissionTest extends TestCase
         $this->postJson('/leads', $this->payload(['phone' => '0553333333']))
             ->assertStatus(429)->assertJson(['error' => 'busy'])->assertHeader('Retry-After', 5);
     }
+
+    public function test_footer_has_the_linktree_links_opening_in_a_new_tab(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        foreach ([
+            'https://www.instagram.com/creative_mark.co', 'https://www.facebook.com/creativemark1',
+            'https://www.youtube.com/@creativemark-b', 'https://www.linkedin.com/company/creativemark1/',
+            'https://drive.google.com/file/d/1nlRbp4iKQDspJpmLWxLg-NtF0LaN0kW2/view', 'https://www.creativemaark.com/ar',
+            'https://investment.dareljamila.com/',
+        ] as $url) {
+            $this->assertMatchesRegularExpression('#<a href="'.preg_quote($url, '#').'" target="_blank" rel="noopener"#', $html, $url);
+        }
+    }
 }

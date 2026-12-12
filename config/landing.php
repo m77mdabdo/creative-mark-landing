@@ -1,5 +1,8 @@
 <?php
 
+// An empty value uses the default link; "off" hides it.
+$link = fn (string $key, ?string $default = null) => ($v = env($key)) === 'off' ? null : ($v ?: $default);
+
 return [
     'wa_number' => preg_replace('/\D/', '', (string) env('LANDING_WA_NUMBER', '966500000000')),
 
@@ -33,10 +36,19 @@ return [
         'google_ads_label' => env('GOOGLE_ADS_LEAD_LABEL'),
     ],
 
+    // Footer icons (from linktr.ee/creativemarksayed). Set a key to off in .env to hide it.
     'social' => array_filter([
-        'instagram' => env('SOCIAL_INSTAGRAM'),
-        'facebook' => env('SOCIAL_FACEBOOK'),
-        'tiktok' => env('SOCIAL_TIKTOK'),
-        'linkedin' => env('SOCIAL_LINKEDIN'),
+        'instagram' => $link('SOCIAL_INSTAGRAM', 'https://www.instagram.com/creative_mark.co'),
+        'facebook' => $link('SOCIAL_FACEBOOK', 'https://www.facebook.com/creativemark1'),
+        'youtube' => $link('SOCIAL_YOUTUBE', 'https://www.youtube.com/@creativemark-b'),
+        'linkedin' => $link('SOCIAL_LINKEDIN', 'https://www.linkedin.com/company/creativemark1/'),
+        'tiktok' => $link('SOCIAL_TIKTOK'),
+    ]),
+
+    // Footer links (from linktr.ee/creativemarksayed).
+    'links' => array_filter([
+        'profile' => $link('LINK_COMPANY_PROFILE', 'https://drive.google.com/file/d/1nlRbp4iKQDspJpmLWxLg-NtF0LaN0kW2/view'),
+        'site' => $link('LINK_WEBSITE', 'https://www.creativemaark.com/ar'),
+        'check' => $link('LINK_SAUDI_READY_CHECK', 'https://investment.dareljamila.com/'),
     ]),
 ];

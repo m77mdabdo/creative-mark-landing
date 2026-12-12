@@ -23,7 +23,8 @@ const EN = {
   fBtn:'Book your consultation', fine:'Your details go to your consultant only and are used to contact you about your request.',
   since:'Proven experience since 2018', s1:'companies founded', s2:'consultants with you', s3n:'1 year', s3:'after-sales services',
   jT:'Our journey with you to found your company', rT:'What our clients say', sample:'Sample reviews from the reference design, to be replaced with real client reviews (with consent) before launch.',
-  city:'Riyadh, Saudi Arabia', privacy:'Privacy policy', waLabel:'WhatsApp'
+  city:'Riyadh, Saudi Arabia', privacy:'Privacy policy', waLabel:'WhatsApp',
+  lnkProfile:'Company profile (PDF)', lnkSite:'Our website', lnkCheck:'Saudi-Ready Check'
 };
 const AR = {}; document.querySelectorAll('[data-t]').forEach(el => AR[el.dataset.t] = el.textContent);
 const TICK = {ar: ['معك سنة كاملة من الخدمات التسويقية والمحاسبية مجاناً', 'بـ 15,000 ريال فقط', 'بدون رسوم مخفية', 'شامل الحساب البنكي', 'ملكية أجنبية 100%', 'خلال 25 يوم'],
