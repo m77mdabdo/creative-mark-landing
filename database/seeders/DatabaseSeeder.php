@@ -7,12 +7,13 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /** Placeholder reps so round-robin works on day one. Rename them from the dashboard → المناديب. */
+    /** The sales team (same names as the Google Sheet "Sales Team" tab). Manage them from the dashboard → المناديب. */
     public function run(): void
     {
         if (Rep::count() === 0) {
-            Rep::create(['name' => 'مندوب 1', 'active' => true]);
-            Rep::create(['name' => 'مندوب 2', 'active' => true]);
+            foreach (['mohamed abdo', 'مرام', 'جني', 'هناء'] as $name) {
+                Rep::create(['name' => $name, 'active' => true]);
+            }
         }
     }
 }

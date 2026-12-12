@@ -78,3 +78,17 @@ php artisan migrate --force && php artisan optimize
   See `docs/TEST-REPORT.md` §6.
 - **Load scripts** (run against a staging copy, never production): `scripts/load/` — `wrk` page/booking load,
   `burst.py` (N people press "book" at once), `simulate_burst.py` (queue projection).
+
+## 9. Live `.env` checklist (Hostinger)
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://YOUR-DOMAIN
+LANDING_NOINDEX=false            # let Google index the page (robots.txt + sitemap.xml follow this)
+LANDING_WA_NUMBER=966575270141
+ADMIN_EMAIL=your@email           # then: php artisan landing:admin --email=... (prints or sets the password)
+SHEETS_WEBHOOK_URL=...           # copy both lines from the Mac .env
+SHEETS_WEBHOOK_SECRET=...
+META_PIXEL_ID= / SNAP_PIXEL_ID= / TIKTOK_PIXEL_ID= / GOOGLE_ADS_ID= / GOOGLE_ADS_LABEL=
+```
+Reviews stay hidden until real ones are in `config/landing_content.php` with `reviews_are_samples => false`.
