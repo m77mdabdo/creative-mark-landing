@@ -111,7 +111,7 @@ with sync_playwright() as p:
     page.screenshot(path=f'{SHOTS}/mobile-375.png')
     fill(page, ph(3), 'Offline Person'); page.wait_for_timeout(3100)
     ctx.set_offline(True); page.click('#sb')
-    page.wait_for_function("document.getElementById('er').textContent.includes('اتحفظ')", timeout=20000)
+    page.wait_for_function("document.getElementById('er').textContent.includes('اتحفظ')", timeout=70000)  # 6 patient tries first
     check('B11 offline → failure message, no fake success', page.is_hidden('#doneBox'))
     check('B11 offline → WhatsApp fallback link', page.locator('#er a[href^="https://wa.me/"]').count() == 1)
     q = page.evaluate("JSON.parse(localStorage.getItem('cm-lead-queue')||'[]').length")
@@ -122,11 +122,25 @@ with sync_playwright() as p:
     check('B11 queue emptied', page.evaluate("JSON.parse(localStorage.getItem('cm-lead-queue')||'[]').length") == 0)
     ctx.close()
 
+    # ---- B11b connection comes back on the same visit: queued booking is sent and the success screen appears
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True)
+    page = ctx.new_page(); page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(BASE + '/', wait_until='load')
+    fill(page, ph(5), 'Comeback Person'); page.wait_for_timeout(3100)
+    ctx.set_offline(True); page.click('#sb')
+    page.wait_for_function("document.getElementById('er').textContent.includes('اتحفظ')", timeout=70000)
+    ctx.set_offline(False); page.evaluate("dispatchEvent(new Event('online'))")
+    page.wait_for_selector('#doneBox:not([hidden])', timeout=20000)
+    code = page.locator('#doneBox').inner_text()
+    r = rows(f"phone='{full(5)}'")
+    check('B11b back online → booking saved once and success shown on the same visit', len(r) == 1 and r[0]['code'] in code, r[0]['code'] if r else 'none')
+    ctx.close()
+
     # ---- B12 broken endpoint never shows success
     ctx = b.new_context(); page = ctx.new_page()
     page.route('**/leads', lambda route: route.fulfill(status=500, body='{"message":"Server Error"}', content_type='application/json'))
     page.goto(BASE + '/', wait_until='load'); fill(page, ph(4)); page.wait_for_timeout(3100); page.click('#sb')
-    page.wait_for_function("document.getElementById('er').textContent.length > 5", timeout=20000)
+    page.wait_for_function("document.getElementById('er').textContent.length > 5", timeout=70000)
     check('B12 server error → no "booked" message', page.is_hidden('#doneBox'))
     ctx.close()
 

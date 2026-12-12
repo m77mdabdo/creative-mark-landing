@@ -29,8 +29,23 @@ class LeadSubmissionTest extends TestCase
             ->assertSee('احجز استشارتك')
             ->assertSee('id="bf"', false)
             ->assertSee('https://wa.me/966500000000', false)
-            ->assertSee('name="csrf-token"', false)
             ->assertHeader('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function test_page_view_is_session_free_and_cacheable(): void
+    {
+        $res = $this->get('/')->assertOk()->assertDontSee('name="csrf-token"', false);
+        $this->assertSame([], $res->headers->getCookies(), 'a page view must not set cookies');
+        $this->assertStringContainsString('public', $res->headers->get('Cache-Control'));
+        $this->assertNotNull($res->headers->get('X-LiteSpeed-Cache-Control'));
+        $this->assertSame(0, \DB::table('sessions')->count(), 'a page view must not write a session row');
+    }
+
+    public function test_token_endpoint_starts_the_session_only_for_people_filling_the_form(): void
+    {
+        $res = $this->getJson('/leads/token')->assertOk();
+        $this->assertSame(40, strlen($res->json('token')));
+        $this->assertStringContainsString('no-store', $res->headers->get('Cache-Control'));
     }
 
     public function test_privacy_page_renders(): void
@@ -167,5 +182,14 @@ class LeadSubmissionTest extends TestCase
         $route = app('router')->getRoutes()->getByName('leads.store');
         $this->assertContains('web', $route->gatherMiddleware());
         $this->getJson('/leads/token')->assertOk()->assertJsonStructure(['token']);
+    }
+
+    public function test_global_valve_asks_to_retry_instead_of_failing(): void
+    {
+        config(['landing.rate_limit_global' => 2, 'landing.rate_limit_per_ip' => 100]);
+        $this->postJson('/leads', $this->payload(['phone' => '0551111111']))->assertOk();
+        $this->postJson('/leads', $this->payload(['phone' => '0552222222']))->assertOk();
+        $this->postJson('/leads', $this->payload(['phone' => '0553333333']))
+            ->assertStatus(429)->assertJson(['error' => 'busy'])->assertHeader('Retry-After', 5);
     }
 }

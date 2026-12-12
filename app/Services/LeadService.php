@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Lead;
 use App\Models\Rep;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -35,8 +36,6 @@ class LeadService
                 $since = now()->subHours(config('landing.duplicate_window_hours'));
                 $dup = Lead::where('phone', $d['phone'])->where('created_at', '>=', $since)->exists();
 
-                $rep = Rep::where('active', true)->orderBy('assigned_count')->orderBy('id')->lockForUpdate()->first();
-                $rep?->increment('assigned_count');
 
                 $lead = new Lead;
                 $lead->forceFill([
@@ -64,9 +63,13 @@ class LeadService
                     'user_agent' => isset($d['ua']) ? Str::limit($d['ua'], 297) : null,
                     'ip' => $ip,
                     'is_duplicate' => $dup,
-                    'rep_id' => $rep?->id,
                     'status' => 'new',
                 ])->save();
+
+                // Rep in the same transaction as the lead: a saved lead always has its rep.
+                if ($repId = $this->nextRepId($lead->id)) {
+                    $lead->forceFill(['rep_id' => $repId])->saveQuietly();
+                }
 
                 return $lead;
             }, 3);
@@ -78,7 +81,23 @@ class LeadService
             throw $e;
         }
 
+        // Counter for the dashboard only, kept outside the transaction so no booking waits on a rep row.
+        if ($lead->rep_id) {
+            Rep::whereKey($lead->rep_id)->increment('assigned_count');
+        }
+
         return ['lead' => $lead, 'replayed' => false];
+    }
+
+    /**
+     * Round-robin by lead id: lead #n goes to active rep n mod count. No shared lock, so bookings
+     * never queue behind each other; the spread stays even because ids are consecutive.
+     */
+    private function nextRepId(int $leadId): ?int
+    {
+        $reps = Cache::remember('active-rep-ids', 30, fn () => Rep::where('active', true)->orderBy('id')->pluck('id')->all());
+
+        return $reps ? $reps[$leadId % count($reps)] : null;
     }
 
     private function newCode(): string

@@ -7,7 +7,7 @@
 <meta name="description" content="@yield('description', 'استلم شركتك في السعودية بملكية أجنبية 100% خلال 25 يوم: ترخيص استثماري، سجل تجاري، منصات حكومية وحساب بنكي. احجز استشارتك مع مستشار تأسيس.')">
 @if(config('landing.noindex'))<meta name="robots" content="noindex, follow">@endif
 <meta name="theme-color" content="#0B0B0C">
-<meta name="csrf-token" content="{{ csrf_token() }}">
+@if(request()->hasSession())<meta name="csrf-token" content="{{ csrf_token() }}">@endif
 <link rel="canonical" href="{{ url()->current() }}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">

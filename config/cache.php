@@ -32,6 +32,12 @@ return [
     |
     */
 
+    /*
+     | Rate-limit counters live in files, not the database: one hot counter row
+     | updated by every request becomes a queue under a traffic spike.
+     */
+    'limiter' => env('CACHE_LIMITER_STORE', 'file'),
+
     'stores' => [
 
         'array' => [

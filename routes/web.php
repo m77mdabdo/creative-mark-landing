@@ -7,10 +7,19 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeadController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [LandingController::class, 'show'])->name('landing');
-Route::get('/privacy', [LandingController::class, 'privacy'])->name('privacy');
+// Public pages carry no session or cookies, so a server/CDN cache can serve them without PHP.
+// The form asks for its CSRF token (/leads/token) only when someone starts filling it.
+$stateless = [
+    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+];
+Route::get('/', [LandingController::class, 'show'])->withoutMiddleware($stateless)->name('landing');
+Route::get('/privacy', [LandingController::class, 'privacy'])->withoutMiddleware($stateless)->name('privacy');
 Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:leads')->name('leads.store');
-Route::get('/leads/token', [LeadController::class, 'token'])->middleware('throttle:30,1')->name('leads.token');
+Route::get('/leads/token', [LeadController::class, 'token'])->middleware('throttle:leads-token')->name('leads.token');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {

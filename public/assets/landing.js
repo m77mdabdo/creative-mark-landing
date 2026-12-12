@@ -57,7 +57,9 @@ const ERR = {
   bot: ['تعذّر الإرسال، حاول تاني بعد لحظات.', 'Could not send, please try again in a moment.'],
   failed: ['حصلت مشكلة في الإرسال، وطلبك اتحفظ وهيتبعت لوحده. ', 'Sending failed. Your request is saved and will be resent automatically. '],
   waNow: ['كلمنا على الواتساب دلوقتي', 'Message us on WhatsApp now'],
-  sending: ['جاري الإرسال…', 'Sending…']
+  sending: ['جاري الإرسال…', 'Sending…'],
+  slow: ['لحظات… طلبك بيتبعت', 'Almost there… sending'],
+  busy: ['زحمة حجوزات دلوقتي… خليك في الصفحة', 'Busy moment… please keep this page open']
 };
 
 let lang = store.get(LS, 'cm-lp-lang', 'ar') === 'en' ? 'en' : 'ar';
@@ -114,10 +116,15 @@ function normPhone(raw) {
 }
 
 /* ---------------- sending ---------------- */
-let csrf = document.querySelector('meta[name="csrf-token"]').content;
-async function refreshToken() {
-  try { const r = await fetch(CFG.tokenUrl, {credentials: 'same-origin', cache: 'no-store'}); csrf = (await r.json()).token || csrf; } catch (e) {}
+// The page itself is cached and session-free; the token is fetched once someone starts the form.
+let csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+let tokenReq = null;
+function refreshToken() {
+  tokenReq = tokenReq || fetch(CFG.tokenUrl, {credentials: 'same-origin', cache: 'no-store'})
+    .then(r => r.json()).then(j => { csrf = j.token || csrf; }).catch(() => {}).finally(() => { tokenReq = null; });
+  return tokenReq;
 }
+const ensureToken = () => csrf ? Promise.resolve() : refreshToken();
 async function post(payload) {
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
   try {
@@ -127,18 +134,24 @@ async function post(payload) {
       body: JSON.stringify(payload)
     });
     let j = {}; try { j = await res.json(); } catch (e) {}
-    return {status: res.status, j};
+    return {status: res.status, j, retryAfter: Number(res.headers.get('Retry-After')) || 0};
   } finally { clearTimeout(timer); }
 }
-async function send(payload, tries = 3) {
+// Retries are spread out with random jitter, so a rush of visitors doesn't hit the server again all at once.
+// The same clientId is sent every time, so a retry can never create a second booking.
+async function send(payload, tries = 6) {
   for (let i = 0; i < tries; i++) {
+    let wait = 0;
     try {
+      await ensureToken();
       let r = await post(payload);
       if (r.status === 419) { await refreshToken(); r = await post(payload); }   // page open for hours: token expired
       if (r.j.ok) return r.j;
       if (r.j.error === 'invalid' || r.j.error === 'too_fast') return r.j;         // retrying won't help
+      if (r.status === 429 && r.j.error === 'rate_limited') return {ok: false, error: 'network'}; // this visitor sent too many
+      wait = r.retryAfter * 1000;                                                   // server busy: it says when to come back
     } catch (e) { /* network / timeout → retry */ }
-    if (i < tries - 1) await new Promise(res => setTimeout(res, 1200 * (i + 1)));
+    if (i < tries - 1) await new Promise(res => setTimeout(res, Math.max(wait, 1000 * 2 ** i) * (0.6 + Math.random() * 0.8)));
   }
   return {ok: false, error: 'network'};
 }
@@ -146,19 +159,22 @@ async function send(payload, tries = 3) {
 /* offline queue: anything that failed is resent on the next visit or when the connection comes back */
 const QUEUE = 'cm-lead-queue';
 const queue = p => { const q = store.get(LS, QUEUE, []); if (!q.some(x => x.clientId === p.clientId)) q.push(p); store.set(LS, QUEUE, q.slice(-20)); };
-let flushing = false;
+let flushing = false, pendingNow = null; // pendingNow: this visit's booking waiting in the queue
 async function flush() {
   if (flushing) return; flushing = true;
   try {
     const q = store.get(LS, QUEUE, []), left = [];
     for (const p of q) {
       const r = await send(p, 1);
-      if (r.ok) trackLead(r.id); else if (r.error === 'network') left.push(p);
+      if (r.ok) {
+        trackLead(r.id);
+        if (pendingNow && pendingNow.clientId === p.clientId) { pendingNow = null; showSuccess(p, r.id); } // same visit: show the confirmation
+      } else if (r.error === 'network') left.push(p);
     }
     store.set(LS, QUEUE, left);
   } finally { flushing = false; }
 }
-flush(); addEventListener('online', flush);
+flush(); addEventListener('online', flush); setInterval(flush, 15000);
 
 /* ---------------- pixels: Lead only after the server saved it, once per lead ---------------- */
 function trackLead(id) {
@@ -188,6 +204,7 @@ let sending = false, lastDone = null;
 const btn = $('sb'), er = $('er');
 const resetBtn = () => { sending = false; btn.disabled = false; btn.textContent = t('fBtn'); };
 
+$('bf').addEventListener('focusin', () => ensureToken(), {once: true}); // token ready before they press the button
 $('bf').addEventListener('submit', async e => {
   e.preventDefault();
   if (sending) return;                                    // double click
@@ -217,7 +234,11 @@ $('bf').addEventListener('submit', async e => {
   sending = true; er.textContent = '';
   btn.disabled = true; btn.textContent = pick(ERR.sending);
 
+  // In a rush the server may take a while: tell people it is working so they don't leave.
+  const slowT = setTimeout(() => { btn.textContent = pick(ERR.slow); }, 6000);
+  const busyT = setTimeout(() => { btn.textContent = pick(ERR.busy); }, 20000);
   const r = await send(payload);
+  clearTimeout(slowT); clearTimeout(busyT);
   if (r.ok) { showSuccess(payload, r.id); trackLead(r.id); return; }
 
   resetBtn();
@@ -228,7 +249,7 @@ $('bf').addEventListener('submit', async e => {
     return;
   }
   if (r.error === 'too_fast') { er.textContent = pick(ERR.bot); return; }
-  queue(payload);
+  queue(payload); pendingNow = payload;
   er.textContent = pick(ERR.failed);
   const a = document.createElement('a');
   a.href = wa((isEn() ? 'Hello, I am ' : 'السلام عليكم، أنا ') + payload.name);

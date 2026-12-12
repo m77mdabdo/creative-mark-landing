@@ -31,7 +31,9 @@ class LeadController extends Controller
             // Runs after the visitor already has the answer.
             dispatch(function () use ($id) {
                 try {
-                    app(SheetSync::class)->syncPending(limit: 50);
+                    if (\Illuminate\Support\Facades\Cache::add('sheet-sync-kick', 1, 15)) {
+                        app(SheetSync::class)->syncPending(limit: 200);
+                    }
                 } catch (\Throwable $e) {
                     Log::warning('sheet sync after lead failed', ['lead' => $id, 'e' => $e->getMessage()]);
                 }

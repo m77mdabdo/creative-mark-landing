@@ -22,6 +22,8 @@ class RepController extends Controller
         $rep->assigned_count = (int) Rep::where('active', true)->min('assigned_count');
         $rep->save();
 
+        \Illuminate\Support\Facades\Cache::forget('active-rep-ids'); // new leads see the change at once
+
         return back()->with('ok', 'تمت إضافة '.$rep->name);
     }
 
@@ -33,6 +35,8 @@ class RepController extends Controller
             $rep->assigned_count = (int) Rep::where('active', true)->min('assigned_count');
         }
         $rep->fill($data)->save();
+
+        \Illuminate\Support\Facades\Cache::forget('active-rep-ids');
 
         return back()->with('ok', 'تم الحفظ');
     }

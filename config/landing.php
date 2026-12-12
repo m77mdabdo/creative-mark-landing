@@ -5,7 +5,8 @@ return [
 
     'min_fill_ms' => 3000,
     'rate_limit_per_ip' => (int) env('LEADS_RATE_LIMIT_PER_IP', 10),     // per minute
-    'rate_limit_global' => (int) env('LEADS_RATE_LIMIT_GLOBAL', 600),   // per minute, whole site
+    'rate_limit_global' => (int) env('LEADS_RATE_LIMIT_GLOBAL', 3000), // per minute, whole site: a valve near what the server can save; above it visitors retry automatically
+    'token_rate_limit_per_ip' => (int) env('LEADS_TOKEN_RATE_LIMIT_PER_IP', 30), // form tokens per minute per IP
     'duplicate_window_hours' => 24,
     'same_phone_guard_seconds' => 60,
     'noindex' => (bool) env('LANDING_NOINDEX', true),
