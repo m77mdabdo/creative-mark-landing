@@ -20,6 +20,12 @@ class SyncSheet extends Command
         }
         $n = $sync->syncPending((int) $this->option('limit'));
         $this->info("Synced {$n} lead(s).");
+        $left = \App\Models\Lead::whereNull('sheet_synced_at')->count();
+        if ($left > 0) {
+            $this->warn("{$left} lead(s) still waiting. If this stays, check the URL/secret and storage/logs (they are kept and retried every minute).");
+
+            return self::FAILURE;
+        }
 
         return self::SUCCESS;
     }

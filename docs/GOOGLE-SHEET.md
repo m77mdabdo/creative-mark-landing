@@ -25,3 +25,10 @@ Re-running `setup` is safe: it rebuilds the Dashboard and formatting and never t
 After any code change: Deploy → Manage deployments → Edit → Version: **New version** (URL stays the same).
 
 **Limit:** a Google Sheet holds 10 million cells (~380k leads across these tabs). For bigger exports use the dashboard's «تنزيل Excel» or `php artisan leads:export`.
+
+
+## Connecting (one time)
+1. Apps Script → Deploy → New deployment → Web app · Execute as **Me** · Access **Anyone** → put the `/exec` link in `.env` as `SHEETS_WEBHOOK_URL`.
+2. Apps Script → run `showSecret` → copy the `SHEETS_WEBHOOK_SECRET=…` line from the execution log.
+3. Double-click `connect-google-sheet.command`: it reads the secret from the clipboard, saves it in `.env`, clears the clipboard
+   and sends every saved booking to the sheet. (On Hostinger: put both lines in `.env`, then `php artisan config:cache`.)
