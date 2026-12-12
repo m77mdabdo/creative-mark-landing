@@ -7,7 +7,7 @@ PORT=8010
 
 pause() { echo; read -r -p "Press Enter to close…"; exit 1; }
 
-php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || { echo "Needs PHP 8.4+ (brew install php). Found: $(php -v | head -1)"; pause; }
+php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' || { echo "Needs PHP 8.4+ (brew install php). Found: $(php -v | sed -n 1p)"; pause; }
 
 echo "1/5 Checking XAMPP MySQL…"
 if ! "$MYSQL" -uroot -e "SELECT 1" >/dev/null 2>&1; then

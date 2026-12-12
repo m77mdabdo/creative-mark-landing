@@ -6,7 +6,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/Applications/XAMPP/xamppfiles/bin
 cd "$(dirname "$0")" || exit 1
 pause() { echo; read -r -p "Press Enter to close…"; exit "${1:-0}"; }
 
-SECRET=$(pbpaste | grep -oE '[a-f0-9]{64}' | head -1)
+SECRET=$(pbpaste | grep -oE '[a-f0-9]{64}' | sed -n 1p)
 [ -n "$SECRET" ] || { echo "No secret found in the clipboard. Copy the SHEETS_WEBHOOK_SECRET=… line from the Apps Script log first."; pause 1; }
 grep -q '^SHEETS_WEBHOOK_URL=https://script.google.com/' .env || { echo "SHEETS_WEBHOOK_URL is missing in .env (the web app /exec link)."; pause 1; }
 
