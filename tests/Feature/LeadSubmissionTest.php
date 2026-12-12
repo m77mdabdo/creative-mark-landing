@@ -52,9 +52,9 @@ class LeadSubmissionTest extends TestCase
         $this->assertSame('new', $lead->status);
 
         $row = array_combine(Lead::SHEET_HEADERS, $lead->toSheetRow());
-        $this->assertSame('الرياض', $row['المدينة']);
+        $this->assertSame('الرياض', $row['ناوي تبدأ فين؟']);
         $this->assertSame('تقنية وبرمجة', $row['النشاط']);
-        $this->assertSame('لا', $row['شركة مسجلة؟']);
+        $this->assertSame('لا', $row['هل لديك شركة مسجلة حالياً؟']);
         $this->assertSame('جديد', $row['الحالة']);
     }
 

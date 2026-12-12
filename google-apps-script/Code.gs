@@ -27,6 +27,13 @@ const TRACKER_HEADERS = ['Lead ID', 'Created', 'Full Name', 'Phone', 'WhatsApp',
   'Registered Co.', 'Other / Subsidiary Co.', 'City', 'Activity', 'Score', 'Quality', 'Source', 'Campaign', 'Ad',
   'Assigned To', 'Sales Status', 'Status Updated', 'Sales Notes', 'Duplicate?', 'Page Lang'];
 const COL = {}; TRACKER_HEADERS.forEach((h, i) => COL[h] = i + 1);
+// Column titles people see. Every landing-page form question is shown word for word, so each answer sits under its question.
+const FORM_QUESTIONS = {
+  'Full Name': 'الاسم الكامل', 'Company': 'اسم شركتك', 'Email': 'البريد الإلكتروني', 'Phone': 'رقم الجوال (واتساب)',
+  'Registered Co.': 'هل لديك شركة مسجلة حالياً؟', 'Other / Subsidiary Co.': 'هل لديك شركة ثانية مستحوذ عليها أو شركة تابعة؟',
+  'City': 'ناوي تبدأ فين؟', 'Activity': 'النشاط'
+};
+const TITLES = TRACKER_HEADERS.map(h => FORM_QUESTIONS[h] || h);
 const STATUSES = ['Not Contacted', 'Contacted', 'No Answer', 'Interested', 'Meeting Booked', 'Proposal Sent', 'Won', 'Not Interested', 'Unqualified'];
 const POSITIVE = ['Interested', 'Meeting Booked', 'Proposal Sent', 'Won'];
 const QUALITIES = ['Hot', 'Warm', 'Cold'];
@@ -88,12 +95,12 @@ function buildTeam_(ss) {
 function buildTracker_(ss) {
   const sh = sheet_(ss, S.tracker);
   const n = TRACKER_HEADERS.length;
-  if (sh.getLastRow() === 0) sh.getRange(1, 1, 1, n).setValues([TRACKER_HEADERS]);
+  sh.getRange(1, 1, 1, n).setValues([TITLES]); // safe on re-run: only the title row is rewritten
   if (sh.getMaxColumns() < n) sh.insertColumnsAfter(sh.getMaxColumns(), n - sh.getMaxColumns());
   sh.setFrozenRows(1); sh.setFrozenColumns(3);
   sh.getRange(1, 1, 1, n).setFontWeight('bold').setBackground(C.black).setFontColor(C.gold2).setFontFamily('Cairo')
     .setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
-  sh.setRowHeight(1, 38);
+  sh.setRowHeight(1, 56);
   const body = sh.getRange(2, 1, sh.getMaxRows() - 1, n);
   body.setFontFamily('Cairo').setVerticalAlignment('middle');
   sh.getRange(2, COL['Lead ID'], sh.getMaxRows() - 1, 1).setNumberFormat('@');
@@ -103,8 +110,8 @@ function buildTracker_(ss) {
   ['WhatsApp', 'Market', 'Score', 'Quality', 'Source', 'Registered Co.', 'Other / Subsidiary Co.', 'Duplicate?', 'Page Lang']
     .forEach(h => sh.getRange(2, COL[h], sh.getMaxRows() - 1, 1).setHorizontalAlignment('center'));
 
-  const widths = { 'Lead ID': 150, 'Created': 130, 'Full Name': 170, 'Phone': 130, 'WhatsApp': 80, 'Market': 70, 'Email': 190,
-    'Company': 170, 'Registered Co.': 95, 'Other / Subsidiary Co.': 110, 'City': 110, 'Activity': 130, 'Score': 60, 'Quality': 80,
+  const widths = { 'Lead ID': 150, 'Created': 130, 'Full Name': 170, 'Phone': 140, 'WhatsApp': 80, 'Market': 70, 'Email': 190,
+    'Company': 170, 'Registered Co.': 150, 'Other / Subsidiary Co.': 190, 'City': 120, 'Activity': 140, 'Score': 60, 'Quality': 80,
     'Source': 75, 'Campaign': 130, 'Ad': 120, 'Assigned To': 130, 'Sales Status': 130, 'Status Updated': 135, 'Sales Notes': 260,
     'Duplicate?': 85, 'Page Lang': 70 };
   Object.keys(widths).forEach(h => sh.setColumnWidth(COL[h], widths[h]));
