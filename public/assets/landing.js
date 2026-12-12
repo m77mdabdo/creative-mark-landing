@@ -272,7 +272,13 @@ function pickVideo() {
 v.addEventListener('playing', () => v.classList.add('on'));
 if (reduce) { v.removeAttribute('autoplay'); v.remove(); }
 else {
-  pickVideo(); (mq.addEventListener ? mq.addEventListener('change', pickVideo) : mq.addListener(pickVideo));
+  // The poster paints at once; the video starts only after the page has loaded, so it never delays the form.
+  // Data-saver and 2G phones keep the poster.
+  const net = navigator.connection || {};
+  const lite = net.saveData || /(^|-)2g$/.test(net.effectiveType || '');
+  const startVideo = () => { if (lite) return; pickVideo(); (mq.addEventListener ? mq.addEventListener('change', pickVideo) : mq.addListener(pickVideo)); };
+  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(startVideo, { timeout: 2500 }) : setTimeout(startVideo, 600));
+  document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true });
   if ('IntersectionObserver' in window) new IntersectionObserver(es => { es[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe($('top'));
   else v.play().catch(() => {});
 }

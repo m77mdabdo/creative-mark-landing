@@ -14,9 +14,9 @@
   <video id="vid" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-mobile="{{ $asset('video/hero-1080x1920.mp4') }}" data-desktop="{{ $asset('video/hero-1920.mp4') }}"></video>
 
   <div class="wrap top">
-    <a class="wa-top" id="waTop" data-wa href="{{ $waLink }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c.2 2.4 2.9 5.1 5.3 5.6l1.3-1.3 2 .9-.4 1.8c-3.9.4-8.4-3.8-8.6-7.8l1.8-.4.9 2z"/></svg><span class="t" data-t="waTop">تواصل مع مستشارينا الآن</span></a>
+    <a class="wa-top" id="waTop" data-wa href="{{ $waLink }}" target="_blank" rel="noopener" aria-label="WhatsApp" data-ta="waLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c.2 2.4 2.9 5.1 5.3 5.6l1.3-1.3 2 .9-.4 1.8c-3.9.4-8.4-3.8-8.6-7.8l1.8-.4.9 2z"/></svg><span class="t" data-t="waTop">تواصل مع مستشارينا الآن</span></a>
     <button class="lang" id="lang" type="button">English</button>
-    <a class="brand" href="#top" aria-label="Creative Mark — Creating The Future"><span class="w">Creative</span><span class="w">Mark</span><small>Creating The Future</small></a>
+    <a class="brand" href="#top"><span class="w">Creative</span><span class="w">Mark</span><small>Creating The Future</small></a>
   </div>
 
 
@@ -87,7 +87,7 @@
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Creative Mark"><span class="w">Creative</span><span class="w">Mark</span><small>Creating The Future</small></a>
+    <a class="brand" href="#top"><span class="w">Creative</span><span class="w">Mark</span><small>Creating The Future</small></a>
     @include('partials.social')
     <div class="links"><a href="{{ route('privacy') }}" data-t="privacy">سياسة الخصوصية</a></div>
     <small>© {{ date('Y') }} Creative Mark — <span data-t="city">الرياض، المملكة العربية السعودية</span></small>

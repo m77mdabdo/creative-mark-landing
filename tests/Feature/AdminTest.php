@@ -115,4 +115,12 @@ class AdminTest extends TestCase
         $this->assertTrue(User::where('email', 'boss@example.com')->sole()->is_admin);
         $this->artisan('landing:admin', ['--email' => 'x@example.com', '--password' => 'short'])->assertFailed();
     }
+
+    public function test_bad_filter_values_never_crash_the_dashboard(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $this->actingAs($admin)->get('/admin/leads?from=2026-13-45&to=yesterday&status=won%27%20OR%201=1')->assertOk();
+        $this->actingAs($admin)->get('/admin/leads?from[]=x&status[]=won&q[]=a')->assertOk();
+        $this->actingAs($admin)->get('/admin/leads?from=2026-02-30')->assertOk();
+    }
 }

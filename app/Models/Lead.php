@@ -28,8 +28,20 @@ class Lead extends Model
         return $this->belongsTo(Rep::class);
     }
 
+    /** A Y-m-d date from a filter, or null when it is missing or not a real date (bad input is ignored, never a 500). */
+    private static function day(mixed $v): ?\Carbon\Carbon
+    {
+        if (! is_string($v) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) {
+            return null;
+        }
+        $d = \Carbon\Carbon::createFromFormat('!Y-m-d', $v, 'Asia/Riyadh');
+
+        return $d && $d->format('Y-m-d') === $v ? $d : null;
+    }
+
     public function scopeFilter(Builder $q, array $f): Builder
     {
+        $f = array_map(fn ($v) => is_string($v) ? $v : null, $f); // arrays like status[]=x are dropped
         if (filled($f['q'] ?? null)) {
             $term = trim($f['q']);
             $q->where(function (Builder $w) use ($term) {
@@ -52,11 +64,11 @@ class Lead extends Model
         if (filled($f['rep'] ?? null)) {
             $q->where('rep_id', (int) $f['rep']);
         }
-        if (filled($f['from'] ?? null)) {
-            $q->where('created_at', '>=', \Carbon\Carbon::parse($f['from'], 'Asia/Riyadh')->startOfDay()->utc());
+        if ($from = self::day($f['from'] ?? null)) {
+            $q->where('created_at', '>=', $from->startOfDay()->utc());
         }
-        if (filled($f['to'] ?? null)) {
-            $q->where('created_at', '<=', \Carbon\Carbon::parse($f['to'], 'Asia/Riyadh')->endOfDay()->utc());
+        if ($to = self::day($f['to'] ?? null)) {
+            $q->where('created_at', '<=', $to->endOfDay()->utc());
         }
         if (($f['dup'] ?? '') === '1') {
             $q->where('is_duplicate', true);

@@ -17,9 +17,15 @@ class LeadAdminController extends Controller
 {
     private const FILTERS = ['q', 'status', 'source', 'city', 'activity', 'rep', 'from', 'to', 'dup'];
 
+    /** Only short plain-text filter values; arrays or huge strings from a tampered URL are dropped. */
+    private static function filters(Request $request): array
+    {
+        return array_filter($request->only(self::FILTERS), fn ($v) => is_string($v) && mb_strlen($v) <= 100);
+    }
+
     public function index(Request $request): View
     {
-        $filters = $request->only(self::FILTERS);
+        $filters = self::filters($request);
 
         // simplePaginate: no COUNT(*) over a million rows on every page view.
         $leads = Lead::query()->with('rep:id,name')->filter($filters)
@@ -55,7 +61,7 @@ class LeadAdminController extends Controller
     {
         @set_time_limit(0);
         $path = storage_path('app/private/exports/leads-'.now('Asia/Riyadh')->format('Y-m-d-His').'-'.bin2hex(random_bytes(3)).'.xlsx');
-        $exporter->toXlsx(Lead::query()->filter($request->only(self::FILTERS)), $path);
+        $exporter->toXlsx(Lead::query()->filter(self::filters($request)), $path);
 
         return response()->download($path, basename($path))->deleteFileAfterSend();
     }
