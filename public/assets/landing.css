@@ -19,7 +19,7 @@ img{display:block;max-width:100%}
 .wa-top{justify-self:start;display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;font-weight:700;font-size:15px;text-decoration:none;border-radius:12px;padding:9px 16px;box-shadow:0 8px 24px rgba(37,211,102,.35);transition:background .2s}
 .wa-top:hover{background:var(--wa-hover)}
 .wa-top svg{width:20px;height:20px}
-.lang{justify-self:center;border:1px solid rgba(246,227,168,.6);background:rgba(11,11,12,.45);border-radius:999px;padding:5px 16px;font-size:14px;cursor:pointer;color:var(--gold3);font-family:Inter,sans-serif}
+.lang{justify-self:center;border:1px solid rgba(246,227,168,.6);background:rgba(11,11,12,.45);border-radius:999px;padding:5px 16px;min-height:42px;min-width:44px;font-size:14px;cursor:pointer;color:var(--gold3);font-family:Inter,sans-serif}
 .brand{justify-self:end;display:grid;justify-items:center;text-decoration:none;direction:ltr;font-family:Fredoka,"Varela Round",system-ui,sans-serif;font-weight:600;line-height:.86;filter:drop-shadow(0 0 14px rgba(232,201,122,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 .brand .w{font-size:34px;letter-spacing:-.5px;background:linear-gradient(180deg,#FFF0C2 0%,#F2CF7E 38%,#D9A94E 62%,#B9842F 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand small{font-family:Inter,sans-serif;font-weight:700;font-size:8.6px;letter-spacing:.6px;color:#fff;margin-top:6px}
@@ -27,7 +27,7 @@ footer .brand{filter:none}footer .brand .w{font-size:26px}footer .brand small{fo
 .pill{display:inline-flex;align-items:center;margin:0 0 18px;border:1px solid var(--gold);color:var(--gold3);border-radius:999px;padding:7px 22px;font-size:15.5px;background:rgba(11,11,12,.5);backdrop-filter:blur(6px)}
 .pill svg{width:18px;height:18px;vertical-align:-4px;margin-inline-end:6px;color:var(--gold2)}
 .hgrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,410px);gap:clamp(28px,5vw,80px);align-items:center;padding-block:28px 34px}
-h1{font-size:clamp(34px,4.6vw,58px);line-height:1.2;margin:0 0 18px;font-weight:700}
+h1{font-size:clamp(28px,2.9vw + 19px,58px);line-height:1.2;margin:0 0 18px;font-weight:700;text-wrap:balance}:root[lang=en] h1{font-size:clamp(26px,2.9vw + 16px,54px)}
 .lead1{font-size:clamp(17px,1.7vw,21px);margin:0 0 10px;opacity:.92}
 .lead2{font-size:clamp(18px,1.9vw,23px);font-weight:600;margin:0 0 26px;color:var(--gold3)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -117,6 +117,7 @@ footer small{color:#8f8778}
 .fab .b svg{width:30px;height:30px}
 .bub{max-width:min(240px,58vw);background:#121215;border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-size:14px;line-height:1.4;color:#F5F1E8;text-decoration:none;opacity:0;transform:translateY(6px);transition:.35s;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .bub.on{opacity:1;transform:none;pointer-events:auto}
+.fab{transition:opacity .25s,transform .25s}.fab.away{opacity:0;transform:translateY(12px) scale(.9);pointer-events:none}.fab.away .bub{pointer-events:none}
 .bub b{display:block;color:var(--wa)}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 
@@ -127,6 +128,6 @@ footer small{color:#8f8778}
 .err a{color:#128C7E;font-weight:700}
 .legal{max-width:820px;margin:0 auto;padding:40px 16px 60px}
 .legal h1{font-size:32px}.legal h2{font-size:20px;margin-top:26px;color:var(--gold3)}.legal a{color:var(--gold2)}
-footer .links{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}footer .links a{color:#8f8778;font-size:13px}
-@media(prefers-reduced-motion:reduce){.bub{transition:none}.steps li{transition:none}.steps li:hover{transform:none}}
+footer .links{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}footer .links a{padding-block:10px;display:inline-block}footer .links a{color:#8f8778;font-size:13px}
+@media(prefers-reduced-motion:reduce){.bub,.fab{transition:none}.steps li{transition:none}.steps li:hover{transform:none}}
 @media(max-width:820px){footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}footer .links a{padding-block:6px}}

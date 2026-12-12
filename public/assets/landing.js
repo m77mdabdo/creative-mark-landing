@@ -274,6 +274,18 @@ function showSuccess(p, id) {
   $('doneT').focus({preventScroll: true});
 }
 
+/* ---------------- floating WhatsApp: never on top of the form ---------------- */
+{
+  const fab = document.querySelector('.fab'), card = $('form');
+  let formOnScreen = false, typing = false;
+  const apply = () => fab.classList.toggle('away', formOnScreen || typing);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { formOnScreen = es[0].isIntersecting; apply(); }, {rootMargin: '-15% 0px -15% 0px'}).observe(card);
+  }
+  card.addEventListener('focusin', () => { typing = true; apply(); });
+  card.addEventListener('focusout', () => setTimeout(() => { typing = card.contains(document.activeElement); apply(); }, 50));
+}
+
 /* ---------------- WhatsApp bubble ---------------- */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bi = 0;
