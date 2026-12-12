@@ -65,3 +65,16 @@ php artisan migrate --force && php artisan optimize
 - `https://YOUR-DOMAIN/up` → 200
 - Submit one real booking from your phone; see it in `/admin` and (if configured) the Google Sheet.
 - `.env` must NOT be reachable: `https://YOUR-DOMAIN/.env` → 404 (it lives outside `public/`).
+
+## 8. Before a big ad campaign
+- **Page cache:** hPanel → LiteSpeed Cache must be on. `public/.htaccess` already has `CacheLookup on`, and the app marks only
+  `/` and `/privacy` as cacheable. Check: `curl -sI https://YOUR-DOMAIN/ | grep -i x-litespeed-cache` → `hit` on the 2nd request.
+  After changing texts or pixels: `php artisan cache:clear` and purge LiteSpeed cache in hPanel.
+- **Video on a CDN:** 100k visitors ≈ 540–640 GB of hero video. Put the domain behind a CDN (e.g. Cloudflare) or host the two
+  files in `public/video/` on a CDN and point `data-mobile` / `data-desktop` to them.
+- **Valve:** `LEADS_RATE_LIMIT_GLOBAL` (bookings per minute, default 3000). Set it near what the server saves per minute;
+  above it visitors get "busy, retry in 5 s" and the page retries by itself. Then `php artisan config:cache`.
+- **Server size:** bookings cost ≈ 23 ms PHP CPU each (measured on 2 vCPU). More cores = more bookings per second.
+  See `docs/TEST-REPORT.md` §6.
+- **Load scripts** (run against a staging copy, never production): `scripts/load/` — `wrk` page/booking load,
+  `burst.py` (N people press "book" at once), `simulate_burst.py` (queue projection).

@@ -32,9 +32,8 @@ def req(op, method, path, data=None, headers=None, raw=None):
         return e.code, dict(e.headers), e.read().decode('utf-8', 'replace')
 
 def token(op):
-    s, h, b = req(op, 'GET', '/')
-    m = re.search(r'name="csrf-token" content="([^"]+)"', b) or re.search(r'name="_token" value="([^"]+)"', b)
-    return m.group(1) if m else ''
+    s, h, b = req(op, 'GET', '/leads/token', headers={'Accept': 'application/json'})
+    return json.loads(b).get('token', '') if s == 200 else ''
 
 def lead(**over):
     d = {'name': 'Security Test', 'company': 'SECTEST', 'email': 'sec@example.com', 'phone': '+9665' + str(random.randint(10000000, 99999999)),
@@ -52,12 +51,14 @@ s, h, b = req(op, 'GET', '/')
 for k in ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy', 'Content-Security-Policy']:
     check(f'header {k}', k in h, h.get(k, 'missing'))
 check('no X-Powered-By leak', 'X-Powered-By' not in h, h.get('X-Powered-By', ''))
-raw_cookies = urllib.request.urlopen(BASE + '/').headers.get_all('Set-Cookie') or []
+page_cookies = urllib.request.urlopen(BASE + '/').headers.get_all('Set-Cookie') or []
+check('page view sets no cookies (cache-safe)', page_cookies == [], len(page_cookies))
+raw_cookies = urllib.request.urlopen(BASE + '/leads/token').headers.get_all('Set-Cookie') or []
 sess = [c for c in raw_cookies if 'session=' in c]
 check('session cookie HttpOnly + SameSite', bool(sess) and 'httponly' in sess[0].lower() and 'samesite' in sess[0].lower())
 
 # 2. CSRF
-op2, _ = client(); req(op2, 'GET', '/')
+op2, _ = client(); req(op2, 'GET', '/leads/token')
 s, h, b = req(op2, 'POST', '/leads', lead(), {'Content-Type': 'application/json', 'Accept': 'application/json'})
 check('POST /leads without CSRF token is refused', s == 419, s)
 s, h, b = req(op2, 'POST', '/leads', lead(), {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': 'forged'})
