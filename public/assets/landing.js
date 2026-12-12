@@ -24,7 +24,7 @@ const EN = {
   since:'Proven experience since 2018', s1:'companies founded', s2:'consultants with you', s3n:'1 year', s3:'after-sales services',
   jT:'Our journey with you to found your company', rT:'What our clients say', sample:'Sample reviews from the reference design, to be replaced with real client reviews (with consent) before launch.',
   city:'Riyadh, Saudi Arabia', privacy:'Privacy policy', waLabel:'WhatsApp',
-  lnkProfile:'Company profile (PDF)', lnkSite:'Our website', lnkCheck:'Saudi-Ready Check'
+  addr:CFG.addressEn, lnkProfile:'Company profile (PDF)', lnkSite:'Our website', lnkCheck:'Saudi-Ready Check'
 };
 const AR = {}; document.querySelectorAll('[data-t]').forEach(el => AR[el.dataset.t] = el.textContent);
 const TICK = {ar: ['معك سنة كاملة من الخدمات التسويقية والمحاسبية مجاناً', 'بـ 15,000 ريال فقط', 'بدون رسوم مخفية', 'شامل الحساب البنكي', 'ملكية أجنبية 100%', 'خلال 25 يوم'],
@@ -77,7 +77,7 @@ function render() {
   const items = TICK[lang].map(x => `<span>${esc(x)}</span>`).join('');
   $('track').innerHTML = items + items;
   $('steps').innerHTML = STEPS.map((s, i) => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s[2]}</svg><b><i>${i + 1}.</i> ${esc(isEn() ? s[1] : s[0])}</b></li>`).join('');
-  $('revs').innerHTML = (CFG.reviews[lang] || []).map(r => `<figure class="rev" style="margin:0"><span class="q" aria-hidden="true">”</span><p>${esc(r)}</p><div class="st" role="img" aria-label="5/5">★★★★★</div></figure>`).join('');
+  if ($('revs')) $('revs').innerHTML = (CFG.reviews[lang] || []).map(r => `<figure class="rev" style="margin:0"><span class="q" aria-hidden="true">”</span><p>${esc(r)}</p><div class="st" role="img" aria-label="5/5">★★★★★</div></figure>`).join('');
   document.querySelectorAll('[data-wa]').forEach(a => a.href = wa(MSG[lang]));
   if (lastDone) showSuccess(lastDone.p, lastDone.id);
 }

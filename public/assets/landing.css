@@ -106,6 +106,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .soc a:hover{background:rgba(201,162,75,.12)}
 .soc svg{width:20px;height:20px}
 footer small{color:#8f8778}
+footer .contact{font-style:normal;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:#8f8778;font-size:13px}footer .contact a{color:var(--gold2);padding-block:10px;display:inline-block;text-decoration:none}
 
 /* floating */
 .fab{position:fixed;z-index:7;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:row-reverse;align-items:center;gap:10px}

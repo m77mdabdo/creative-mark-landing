@@ -46,7 +46,7 @@ with sync_playwright() as p:
 
     # ---- WhatsApp links + colour
     hrefs = page.eval_on_selector_all('a[href^="https://wa.me/"]', 'els => els.map(e => e.href)')
-    check('3 WhatsApp links point to the configured number', len(hrefs) >= 3 and all('wa.me/966500000000' in h for h in hrefs), str(len(hrefs)))
+    check('3 WhatsApp links point to the configured number', len(hrefs) >= 3 and all('wa.me/966575270141' in h for h in hrefs), str(len(hrefs)))
     bg = page.eval_on_selector('#waTop', 'e => getComputedStyle(e).backgroundColor')
     fab = page.eval_on_selector('#waFab', 'e => getComputedStyle(e).backgroundColor')
     check('WhatsApp buttons are green #25D366', bg == 'rgb(37, 211, 102)' and fab == 'rgb(37, 211, 102)', f'{bg} / {fab}')
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     code = page.inner_text('#doneBox b[dir=ltr]')
     check('success shows the same request number as the DB', code == last['code'], code)
     wa_ok = page.get_attribute('#doneBox a.btn.wa', 'href')
-    check('B14 success WhatsApp message carries name, company and code', code in wa_ok and 'wa.me/966500000000' in wa_ok)
+    check('B14 success WhatsApp message carries name, company and code', code in wa_ok and 'wa.me/966575270141' in wa_ok)
     page.screenshot(path=f'{SHOTS}/desktop-success.png')
     ctx.close()
 

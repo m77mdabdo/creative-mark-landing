@@ -77,10 +77,12 @@
   <div class="wrap">
     <h2 class="h2" data-t="jT">رحلتنا معك في تأسيس شركتك</h2>
     <ol class="steps" id="steps"></ol>
+    @if(! config('landing_content.reviews_are_samples') || config('landing_content.show_sample_reviews'))
     <h2 class="h2" data-t="rT">تقييمات عملائنا</h2>
     <div class="revs" id="revs"></div>
     @if(config('landing_content.reviews_are_samples'))
     <p class="sample" data-t="sample">تقييمات مثال من التصميم المرجعي — تُستبدل بتقييمات عملاء حقيقية (مع موافقتهم) قبل النشر.</p>
+    @endif
     @endif
   </div>
 </section>
@@ -96,6 +98,10 @@
       @isset($links['check'])<a href="{{ $links['check'] }}" target="_blank" rel="noopener" data-t="lnkCheck">اختبار جاهزية الاستثمار</a>@endisset
       <a href="{{ route('privacy') }}" data-t="privacy">سياسة الخصوصية</a>
     </div>
+    <address class="contact">
+      <a href="tel:{{ preg_replace('/[^\d+]/', '', config('landing.phone')) }}" dir="ltr">{{ config('landing.phone') }}</a>
+      <span data-t="addr">{{ config('landing.address.ar') }}</span>
+    </address>
     <small>© {{ date('Y') }} Creative Mark — <span data-t="city">الرياض، المملكة العربية السعودية</span></small>
   </div>
 </footer>

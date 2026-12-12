@@ -4,7 +4,7 @@
 $link = fn (string $key, ?string $default = null) => ($v = env($key)) === 'off' ? null : ($v ?: $default);
 
 return [
-    'wa_number' => preg_replace('/\D/', '', (string) env('LANDING_WA_NUMBER', '966500000000')),
+    'wa_number' => preg_replace('/\D/', '', (string) env('LANDING_WA_NUMBER', '966575270141')),
 
     'min_fill_ms' => 3000,
     'rate_limit_per_ip' => (int) env('LEADS_RATE_LIMIT_PER_IP', 10),     // per minute
@@ -12,6 +12,14 @@ return [
     'token_rate_limit_per_ip' => (int) env('LEADS_TOKEN_RATE_LIMIT_PER_IP', 30), // form tokens per minute per IP
     'duplicate_window_hours' => 24,
     'same_phone_guard_seconds' => 60,
+    // Official contact details (same as creativemaark.com).
+    'phone' => env('LANDING_PHONE', '+966 57 527 0141'),
+    'address' => [
+        'ar' => env('LANDING_ADDRESS_AR', 'الرياض – حي العليا – شارع البشاري – مبنى رقم 21'),
+        'en' => env('LANDING_ADDRESS_EN', 'Building 21, Al Bashari St, Al Olaya, Riyadh'),
+    ],
+    'site_url' => env('LANDING_SITE_URL', 'https://www.creativemaark.com'),
+
     'noindex' => (bool) env('LANDING_NOINDEX', true),
 
     'admin' => [

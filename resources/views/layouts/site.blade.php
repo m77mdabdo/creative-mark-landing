@@ -17,6 +17,23 @@
 <meta property="og:url" content="{{ url('/') }}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ asset('site.webmanifest') }}">
+@php($org = [
+    '@context' => 'https://schema.org',
+    '@type' => 'ProfessionalService',
+    'name' => 'Creative Mark',
+    'alternateName' => 'كرييتف مارك',
+    'slogan' => 'Creating The Future',
+    'url' => config('landing.site_url'),
+    'logo' => asset('apple-touch-icon.png'),
+    'image' => asset('img/og.jpg'),
+    'telephone' => config('landing.phone'),
+    'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Building 21, Al Bashari St, Al Olaya', 'addressLocality' => 'Riyadh', 'addressCountry' => 'SA'],
+    'areaServed' => 'SA',
+    'sameAs' => array_values(array_merge(config('landing.social'), array_filter([config('landing.links.site')]))),
+])
+<script type="application/ld+json">@json($org, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {{-- fonts load without blocking the first paint; system fonts show until they arrive --}}

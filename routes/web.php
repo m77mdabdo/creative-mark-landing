@@ -18,6 +18,8 @@ $stateless = [
 ];
 Route::get('/', [LandingController::class, 'show'])->withoutMiddleware($stateless)->name('landing');
 Route::get('/privacy', [LandingController::class, 'privacy'])->withoutMiddleware($stateless)->name('privacy');
+Route::get('/robots.txt', [LandingController::class, 'robots'])->withoutMiddleware($stateless);
+Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->withoutMiddleware($stateless);
 Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:leads')->name('leads.store');
 Route::get('/leads/token', [LeadController::class, 'token'])->middleware('throttle:leads-token')->name('leads.token');
 

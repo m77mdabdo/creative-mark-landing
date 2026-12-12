@@ -24,6 +24,7 @@
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="CACHE_LIMITER_STORE" value="array"/>
+        <env name="LANDING_WA_NUMBER" value="966575270141"/>
         <env name="LEADS_RATE_LIMIT_PER_IP" value="10"/>
         <env name="LEADS_RATE_LIMIT_GLOBAL" value="600"/>
         <env name="SHEETS_WEBHOOK_URL" value=""/>
