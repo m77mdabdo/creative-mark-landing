@@ -5,7 +5,7 @@
 </IfModule>
 
 # Fallback if rewriting is ever off: never serve project files.
-<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|artisan|BUILD|phpunit\.xml|.*\.(md|sqlite|log|command|yml|yaml))$">
+<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|artisan|BUILD|phpunit\.xml|.*\.(md|sqlite|log|command|sh|yml|yaml))$">
     Require all denied
 </FilesMatch>
 Options -Indexes

@@ -51,6 +51,7 @@ jobs:
         run: |
           git config user.name "Mohamed Abdo"
           git config user.email "mohamedabdo2002815@gmail.com"
+          rm -rf BUILD vendor   # build output already copied to /tmp/build
           if git ls-remote --exit-code --heads origin production >/dev/null; then
             git fetch origin production
             git checkout -B production origin/production

@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-// Hostinger cron (every minute, one line):
-//   cd /home/USER/domains/consult.creativemaark.com/public_html && php artisan landing:after-deploy; php artisan schedule:run
+// Hostinger cron (every minute; hPanel limits the command to 255 chars):
+//   /bin/bash /home/USER/domains/consult.creativemaark.com/public_html/bin/cron.sh
 Schedule::command('leads:sync-sheet')->everyMinute()->withoutOverlapping(5);
