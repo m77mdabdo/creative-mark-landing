@@ -1,0 +1,56 @@
+:root{--bg:#0B0B0C;--panel:#141416;--line:#2a2722;--gold:#C9A24B;--gold3:#F6E3A8;--txt:#EDE7DA;--mut:#9A917F;--ok:#25D366;--bad:#E0775B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif}
+a{color:var(--gold3)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(3vw,14px);border-bottom:1px solid var(--line);background:#0e0e10;position:sticky;top:0;z-index:2}
+.top nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.top nav a,.top nav button{color:var(--txt);text-decoration:none;padding:6px 12px;border-radius:9px;border:1px solid transparent;background:none;font:inherit;cursor:pointer}
+.top nav a.on{border-color:var(--gold);color:var(--gold3)}
+.logo{font-weight:700;color:var(--gold3);letter-spacing:.2px}
+main{padding:18px max(3vw,14px) 40px;max-width:1500px;margin-inline:auto}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 24px/1.2 Inter,system-ui,sans-serif;color:var(--gold3)}
+.stat span{color:var(--mut)}
+form.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:grid;gap:3px;color:var(--mut);font-size:12.5px}
+input,select,textarea{background:#0e0e10;color:var(--txt);border:1px solid #3a352c;border-radius:8px;height:36px;padding:0 10px;font:inherit}
+textarea{height:auto;padding:6px 10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.btn{height:36px;border-radius:9px;border:1px solid var(--gold);background:#1b1712;color:var(--gold3);padding:0 14px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.solid{background:var(--gold);color:#141006}
+.btn.sm{height:30px;padding:0 10px;font-weight:600}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:1100px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--mut);font-weight:600;white-space:nowrap;background:#101012;position:sticky;top:0}
+td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,system-ui,sans-serif;font-size:13px}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;border:1px solid var(--line);color:var(--mut)}
+.tag.dup{border-color:var(--bad);color:var(--bad)}
+.tag.new{border-color:var(--gold);color:var(--gold3)}
+.row-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row-form select{height:30px}
+.flash{background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.4);color:#bff3d2;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.errors{background:rgba(224,119,91,.1);border:1px solid rgba(224,119,91,.4);color:#ffd2c5;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.pager{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.login{min-height:100svh;display:grid;place-items:center;padding:16px}
+.login form{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
+.login h1{margin:0;font-size:22px;color:var(--gold3)}
+.muted{color:var(--mut)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* pixels page */
+.px-page{max-width:880px}
+.px-form{display:grid;gap:12px}
+.px-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.px-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.px-card h2{margin:0;font-size:16px}
+.px-card input{width:100%;font-family:Inter,ui-monospace,monospace;letter-spacing:.02em}
+.px-card input[aria-invalid=true]{border-color:#e06c6c}
+.px-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.px-card .hint{margin:0;color:var(--mut);font-size:12.5px;line-height:1.7}
+.px-actions{display:flex;gap:8px;flex-wrap:wrap}
+.errors ul{margin:0;padding-inline-start:18px}
+@media(max-width:640px){.px-two{grid-template-columns:1fr}}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-family:Inter,ui-monospace,monospace}

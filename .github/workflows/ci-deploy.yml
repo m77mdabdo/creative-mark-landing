@@ -1,0 +1,66 @@
+name: test-and-build
+
+# main: run the tests; if they pass, build a ready-to-run copy (with vendor/) on the
+# `production` branch. Hostinger pulls `production` (auto-deploy), and the server's
+# every-minute cron runs `landing:after-deploy` (migrations, caches) when BUILD changes.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, zip, intl
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan test
+
+  build-production:
+    needs: phpunit
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: build-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, zip, intl, pdo_mysql
+          coverage: none
+      - name: Install production dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --no-progress --optimize-autoloader
+      - name: Stage the build
+        run: |
+          echo "$GITHUB_SHA" > BUILD
+          mkdir -p /tmp/build
+          rsync -a --delete --exclude .git --exclude tests --exclude scripts --exclude docs \
+            --exclude '*.command' --exclude google-apps-script ./ /tmp/build/
+      - name: Commit to production (fast-forward only, so Hostinger can always pull)
+        run: |
+          git config user.name "Mohamed Abdo"
+          git config user.email "mohamedabdo2002815@gmail.com"
+          if git ls-remote --exit-code --heads origin production >/dev/null; then
+            git fetch origin production
+            git checkout -B production origin/production
+          else
+            git checkout --orphan production
+          fi
+          git rm -rfq . >/dev/null 2>&1 || true
+          rsync -a /tmp/build/ ./
+          git add -A
+          git add -f vendor BUILD
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -qm "Build ${GITHUB_SHA::7}"
+          git push origin production
