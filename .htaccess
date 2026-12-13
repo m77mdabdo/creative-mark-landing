@@ -1,0 +1,11 @@
+# Hostinger: the site folder is the repo root; everything is served from public/.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Fallback if rewriting is ever off: never serve project files.
+<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|artisan|BUILD|phpunit\.xml|.*\.(md|sqlite|log|command|yml|yaml))$">
+    Require all denied
+</FilesMatch>
+Options -Indexes
