@@ -16,6 +16,7 @@
   <nav>
     <a href="{{ route('admin.leads.index') }}" @class(['on' => request()->routeIs('admin.leads.*')])>الطلبات</a>
     <a href="{{ route('admin.reps.index') }}" @class(['on' => request()->routeIs('admin.reps.*')])>المناديب</a>
+    <a href="{{ route('admin.pixels') }}" @class(['on' => request()->routeIs('admin.pixels*')])>البيكسلات</a>
     <a href="{{ route('landing') }}" target="_blank" rel="noopener">الصفحة</a>
     <form method="post" action="{{ route('admin.logout') }}">@csrf<button type="submit">خروج</button></form>
   </nav>

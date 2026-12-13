@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Response;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
 class LandingController extends Controller
@@ -12,7 +13,7 @@ class LandingController extends Controller
     {
         // One copy per scheme + host: links inside the page (canonical, images) are absolute, and a copy made
         // for http:// or a non-www visit must never be served on https://www (the form would post cross-origin).
-        $html = Cache::remember('page:'.$key.':'.app()->getLocale().':'.request()->getSchemeAndHttpHost(), 300, fn () => $render()->render());
+        $html = Cache::remember('page:'.$key.':'.app()->getLocale().':'.request()->getSchemeAndHttpHost().':v'.Cache::get('page-version', 0), 300, fn () => $render()->render());
 
         return response($html)
             ->header('Cache-Control', 'public, max-age=60, s-maxage=300')
@@ -36,8 +37,8 @@ class LandingController extends Controller
                 'wa' => $wa,
                 'addressEn' => config('landing.address.en'),
                 'reviews' => config('landing_content.reviews'),
-                'adsLabel' => config('landing.pixels.google_ads') && config('landing.pixels.google_ads_label')
-                    ? config('landing.pixels.google_ads').'/'.config('landing.pixels.google_ads_label') : null,
+                'adsLabel' => ($px = Setting::pixels())['google_ads'] && $px['google_ads_label']
+                    ? $px['google_ads'].'/'.$px['google_ads_label'] : null,
             ],
         ]);
     }

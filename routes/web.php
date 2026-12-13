@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\LeadAdminController;
 use App\Http\Controllers\Admin\RepController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeadController;
 use Illuminate\Support\Facades\Route;
@@ -38,5 +39,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('reps', [RepController::class, 'index'])->name('reps.index');
         Route::post('reps', [RepController::class, 'store'])->name('reps.store');
         Route::patch('reps/{rep}', [RepController::class, 'update'])->name('reps.update');
+        Route::get('pixels', [SettingsController::class, 'pixels'])->name('pixels');
+        Route::put('pixels', [SettingsController::class, 'savePixels'])->name('pixels.save');
     });
 });
