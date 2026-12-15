@@ -93,7 +93,7 @@ with sync_playwright() as p:
     page.goto(BASE + '/?utm_source=meta&utm_campaign=test1&utm_content=video-a&fbclid=ABC', wait_until='load')
     page.goto(BASE + '/privacy'); page.goto(BASE + '/', wait_until='load')
     page.click('#lang'); page.wait_for_timeout(200)
-    check('English switch flips to ltr', page.evaluate('document.documentElement.dir') == 'ltr' and 'Book your consultation' in page.inner_text('#bf h2'))
+    check('English switch flips to ltr', page.evaluate('document.documentElement.dir') == 'ltr' and 'Confirm your consultation' in page.inner_text('#bf h2'))
     page.screenshot(path=f'{SHOTS}/mobile-en.png')
     fill(page, ph(2), 'Mobile EN'); page.wait_for_timeout(3100); page.click('#sb')
     page.wait_for_selector('#doneBox:not([hidden])', timeout=10000)
