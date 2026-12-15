@@ -278,12 +278,15 @@ function showSuccess(p, id) {
 {
   const fab = document.querySelector('.fab'), card = $('form');
   let formOnScreen = false, typing = false;
-  const apply = () => fab.classList.toggle('away', formOnScreen || typing);
+  const bar = $('mbar');   // phones: the pinned booking button steps aside on the form too
+  let formEdge = false;   // any part of the form showing: the bar leaves before it can cover the first field
+  const apply = () => { const away = formOnScreen || typing; fab.classList.toggle('away', away); if (bar) bar.classList.toggle('away', away || formEdge); };
   // The hero button that leads to the form gets the same room (the top WhatsApp link stays visible there).
   const cta = document.querySelector('.cta'), seen = new Map();
   if ('IntersectionObserver' in window) {
     const onSeen = es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); formOnScreen = [...seen.values()].some(Boolean); apply(); };
     new IntersectionObserver(onSeen, {rootMargin: '-15% 0px -15% 0px'}).observe(card);
+    if (bar) new IntersectionObserver(es => { formEdge = es[0].isIntersecting; apply(); }).observe(card);
     if (cta) new IntersectionObserver(onSeen).observe(cta);   // any part of the button showing
   }
   card.addEventListener('focusin', () => { typing = true; apply(); });
