@@ -34,11 +34,11 @@
     'sameAs' => array_values(array_merge(config('landing.social'), array_filter([config('landing.links.site')]))),
 ])
 <script type="application/ld+json">@json($org, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG)</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{{-- fonts load without blocking the first paint; system fonts show until they arrive --}}
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Fredoka:wght@600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&family=Fredoka:wght@600&display=swap"></noscript>
+{{-- Fonts are served from this site (no third-party trip). Every face the first screen uses loads early. --}}
+@foreach (['plex-arabic-700', 'plex-arabic-400', 'plex-arabic-600', 'inter-700', 'inter-600', 'inter-500', 'fredoka-600'] as $font)
+<link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/'.$font.'.woff2') }}" crossorigin>
+@endforeach
+<style>{!! file_get_contents(public_path('assets/fonts.css')) !!}</style>
 @stack('head')
 <link rel="stylesheet" href="{{ $asset('assets/landing.css') }}">
 @include('partials.pixels')
