@@ -110,6 +110,8 @@
   </div>
 </footer>
 
+<div class="mbar" id="mbar"><a class="btn" href="#form" data-t="cta">احجز استشارتك</a></div>
+
 <div class="fab">
   <a class="b" id="waFab" data-wa href="{{ $waLink }}" target="_blank" rel="noopener" aria-label="WhatsApp" data-ta="waLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c.2 2.4 2.9 5.1 5.3 5.6l1.3-1.3 2 .9-.4 1.8c-3.9.4-8.4-3.8-8.6-7.8l1.8-.4.9 2z"/></svg></a>
   <a class="bub" id="bub" data-wa href="{{ $waLink }}" target="_blank" rel="noopener"><b id="bubT"></b><span id="bubS"></span></a>
