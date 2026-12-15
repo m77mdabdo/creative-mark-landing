@@ -279,8 +279,12 @@ function showSuccess(p, id) {
   const fab = document.querySelector('.fab'), card = $('form');
   let formOnScreen = false, typing = false;
   const apply = () => fab.classList.toggle('away', formOnScreen || typing);
+  // The hero button that leads to the form gets the same room (the top WhatsApp link stays visible there).
+  const cta = document.querySelector('.cta'), seen = new Map();
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => { formOnScreen = es[0].isIntersecting; apply(); }, {rootMargin: '-15% 0px -15% 0px'}).observe(card);
+    const onSeen = es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); formOnScreen = [...seen.values()].some(Boolean); apply(); };
+    new IntersectionObserver(onSeen, {rootMargin: '-15% 0px -15% 0px'}).observe(card);
+    if (cta) new IntersectionObserver(onSeen).observe(cta);   // any part of the button showing
   }
   card.addEventListener('focusin', () => { typing = true; apply(); });
   card.addEventListener('focusout', () => setTimeout(() => { typing = card.contains(document.activeElement); apply(); }, 50));

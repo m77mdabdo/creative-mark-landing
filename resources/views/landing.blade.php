@@ -32,29 +32,7 @@
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 5 5 9-10"/></svg><span data-t="c3">منصات حكومية</span></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 5 5 9-10"/></svg><span data-t="c4">حساب بنكي</span></span>
       </div>
-    </div>
-
-    <div class="card" id="form" aria-live="polite">
-      <form id="bf" action="{{ route('leads.store') }}" method="post" novalidate>
-        <h2><span data-t="fT">احجز استشارتك</span><small data-t="fS">مستشار تأسيس هيتواصل معاك على الواتساب</small></h2>
-        <div class="f"><label for="nm" data-t="lName">الاسم الكامل</label><input id="nm" autocomplete="name" maxlength="80"></div>
-        <div class="two">
-          <div class="f"><label for="co" data-t="lCo">اسم شركتك</label><input id="co" autocomplete="organization" maxlength="100"></div>
-          <div class="f"><label for="em" data-t="lEm">البريد الإلكتروني</label><input id="em" type="email" autocomplete="email" dir="ltr" maxlength="120"></div>
-        </div>
-        <div class="f"><label for="ph" data-t="lPh">رقم الجوال (واتساب)</label><input id="ph" class="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+966 5X XXX XXXX" maxlength="18"></div>
-        <div class="f"><label for="hasCo" data-t="lHas">هل لديك شركة مسجلة حالياً؟</label><select id="hasCo"><option value="" data-t="pick">اختر</option><option value="yes" data-t="yes">نعم</option><option value="no" data-t="no">لا</option></select></div>
-        <div class="f"><label for="sub" data-t="lSub">هل لديك شركة ثانية مستحوذ عليها أو شركة تابعة؟</label><select id="sub"><option value="" data-t="pick">اختر</option><option value="yes" data-t="yes">نعم</option><option value="no" data-t="no">لا</option></select></div>
-        <div class="two">
-          <div class="f"><label for="city" data-t="lCity">ناوي تبدأ فين؟</label><select id="city"><option value="" data-t="pick">اختر</option><option value="riyadh" data-t="riyadh">الرياض</option><option value="jeddah" data-t="jeddah">جدة</option><option value="east" data-t="east">الدمام والخبر</option><option value="other" data-t="otherCity">مدينة أخرى</option><option value="undecided" data-t="undecided">لسه مش محدد</option></select></div>
-          <div class="f"><label for="act" data-t="lAct">النشاط</label><select id="act"><option value="" data-t="pick">اختر</option><option value="services" data-t="a1">خدمات واستشارات</option><option value="tech" data-t="a2">تقنية وبرمجة</option><option value="trade" data-t="a3">تجارة</option><option value="industry" data-t="a4">صناعة</option><option value="food" data-t="a5">مطاعم وأغذية</option><option value="construction" data-t="a6">مقاولات وعقارات</option><option value="edu_health" data-t="a7">تعليم وصحة</option><option value="other" data-t="a8">نشاط آخر</option></select></div>
-        </div>
-        <div class="hp" aria-hidden="true"><label for="site">site</label><input id="site" tabindex="-1" autocomplete="off"></div>
-        <div class="err" id="er" role="alert"></div>
-        <button class="btn" id="sb" type="submit" data-t="fBtn">احجز استشارتك</button>
-        <p class="fine" data-t="fine">بياناتك بتوصل لمستشارك بس، وبنستخدمها للتواصل معاك بخصوص طلبك.</p>
-      </form>
-      <div id="doneBox" hidden></div>
+      <a class="btn cta" href="#form" data-t="fBtn">احجز استشارتك</a>
     </div>
   </div>
 
@@ -84,6 +62,33 @@
     <p class="sample" data-t="sample">تقييمات مثال من التصميم المرجعي — تُستبدل بتقييمات عملاء حقيقية (مع موافقتهم) قبل النشر.</p>
     @endif
     @endif
+  </div>
+</section>
+
+<section class="book" id="book">
+  <div class="wrap">
+      <div class="card" id="form" aria-live="polite">
+        <form id="bf" action="{{ route('leads.store') }}" method="post" novalidate>
+          <h2><span data-t="fT">احجز استشارتك</span><small data-t="fS">مستشار تأسيس هيتواصل معاك على الواتساب</small></h2>
+          <div class="f"><label for="nm" data-t="lName">الاسم الكامل</label><input id="nm" autocomplete="name" maxlength="80"></div>
+          <div class="two">
+            <div class="f"><label for="co" data-t="lCo">اسم شركتك</label><input id="co" autocomplete="organization" maxlength="100"></div>
+            <div class="f"><label for="em" data-t="lEm">البريد الإلكتروني</label><input id="em" type="email" autocomplete="email" dir="ltr" maxlength="120"></div>
+          </div>
+          <div class="f"><label for="ph" data-t="lPh">رقم الجوال (واتساب)</label><input id="ph" class="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+966 5X XXX XXXX" maxlength="18"></div>
+          <div class="f"><label for="hasCo" data-t="lHas">هل لديك شركة مسجلة حالياً؟</label><select id="hasCo"><option value="" data-t="pick">اختر</option><option value="yes" data-t="yes">نعم</option><option value="no" data-t="no">لا</option></select></div>
+          <div class="f"><label for="sub" data-t="lSub">هل لديك شركة ثانية مستحوذ عليها أو شركة تابعة؟</label><select id="sub"><option value="" data-t="pick">اختر</option><option value="yes" data-t="yes">نعم</option><option value="no" data-t="no">لا</option></select></div>
+          <div class="two">
+            <div class="f"><label for="city" data-t="lCity">ناوي تبدأ فين؟</label><select id="city"><option value="" data-t="pick">اختر</option><option value="riyadh" data-t="riyadh">الرياض</option><option value="jeddah" data-t="jeddah">جدة</option><option value="east" data-t="east">الدمام والخبر</option><option value="other" data-t="otherCity">مدينة أخرى</option><option value="undecided" data-t="undecided">لسه مش محدد</option></select></div>
+            <div class="f"><label for="act" data-t="lAct">النشاط</label><select id="act"><option value="" data-t="pick">اختر</option><option value="services" data-t="a1">خدمات واستشارات</option><option value="tech" data-t="a2">تقنية وبرمجة</option><option value="trade" data-t="a3">تجارة</option><option value="industry" data-t="a4">صناعة</option><option value="food" data-t="a5">مطاعم وأغذية</option><option value="construction" data-t="a6">مقاولات وعقارات</option><option value="edu_health" data-t="a7">تعليم وصحة</option><option value="other" data-t="a8">نشاط آخر</option></select></div>
+          </div>
+          <div class="hp" aria-hidden="true"><label for="site">site</label><input id="site" tabindex="-1" autocomplete="off"></div>
+          <div class="err" id="er" role="alert"></div>
+          <button class="btn" id="sb" type="submit" data-t="fBtn">احجز استشارتك</button>
+          <p class="fine" data-t="fine">بياناتك بتوصل لمستشارك بس، وبنستخدمها للتواصل معاك بخصوص طلبك.</p>
+        </form>
+        <div id="doneBox" hidden></div>
+      </div>
   </div>
 </section>
 
