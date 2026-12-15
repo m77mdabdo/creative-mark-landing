@@ -32,7 +32,7 @@
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 5 5 9-10"/></svg><span data-t="c3">منصات حكومية</span></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 5 5 9-10"/></svg><span data-t="c4">حساب بنكي</span></span>
       </div>
-      <a class="btn cta" href="#form" data-t="fBtn">احجز استشارتك</a>
+      <a class="btn cta" href="#form" data-t="cta">احجز استشارتك</a>
     </div>
   </div>
 
@@ -69,7 +69,7 @@
   <div class="wrap">
       <div class="card" id="form" aria-live="polite">
         <form id="bf" action="{{ route('leads.store') }}" method="post" novalidate>
-          <h2><span data-t="fT">احجز استشارتك</span><small data-t="fS">مستشار تأسيس هيتواصل معاك على الواتساب</small></h2>
+          <h2><span data-t="fT">أكّد استشارتك</span><small data-t="fS">مستشار تأسيس هيتواصل معاك على الواتساب</small></h2>
           <div class="f"><label for="nm" data-t="lName">الاسم الكامل</label><input id="nm" autocomplete="name" maxlength="80"></div>
           <div class="two">
             <div class="f"><label for="co" data-t="lCo">اسم شركتك</label><input id="co" autocomplete="organization" maxlength="100"></div>
@@ -84,7 +84,7 @@
           </div>
           <div class="hp" aria-hidden="true"><label for="site">site</label><input id="site" tabindex="-1" autocomplete="off"></div>
           <div class="err" id="er" role="alert"></div>
-          <button class="btn" id="sb" type="submit" data-t="fBtn">احجز استشارتك</button>
+          <button class="btn" id="sb" type="submit" data-t="fBtn">أكّد استشارتك</button>
           <p class="fine" data-t="fine">بياناتك بتوصل لمستشارك بس، وبنستخدمها للتواصل معاك بخصوص طلبك.</p>
         </form>
         <div id="doneBox" hidden></div>
