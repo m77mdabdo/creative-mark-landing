@@ -72,8 +72,7 @@ with sync_playwright() as p:
     fill(page, ph(1).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')))  # Arabic-Indic digits
     page.wait_for_timeout(3100)
     t0 = time.time()
-    for _ in range(5):
-        page.click('#sb', no_wait_after=True, force=True)
+    page.evaluate("() => { const b = document.getElementById('sb'); for (let i = 0; i < 5; i++) b.click(); }")
     page.wait_for_selector('#doneBox:not([hidden])', timeout=10000)
     took = time.time() - t0
     after = rows()
