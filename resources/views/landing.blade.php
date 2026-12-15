@@ -11,7 +11,7 @@
     <source media="(max-width: 820px)" srcset="{{ $asset('img/hero-1080x1920-poster.webp') }}">
     <img class="poster" fetchpriority="high" src="{{ $asset('img/hero-1920-poster.webp') }}" alt="" width="1920" height="1012">
   </picture>
-  <video id="vid" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-mobile="{{ $asset('video/hero-1080x1920.mp4') }}" data-desktop="{{ $asset('video/hero-1920.mp4') }}"></video>
+  <video id="vid" autoplay muted loop playsinline preload="metadata" aria-hidden="true" data-mobile="{{ $asset('video/hero-720x1280.mp4') }}" data-desktop="{{ $asset('video/hero-1920-lite.mp4') }}"></video>
 
   <div class="wrap top">
     <a class="wa-top" id="waTop" data-wa href="{{ $waLink }}" target="_blank" rel="noopener" aria-label="WhatsApp" data-ta="waLabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.4-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c.2 2.4 2.9 5.1 5.3 5.6l1.3-1.3 2 .9-.4 1.8c-3.9.4-8.4-3.8-8.6-7.8l1.8-.4.9 2z"/></svg><span class="t" data-t="waTop">تواصل مع مستشارينا الآن</span></a>
@@ -41,7 +41,7 @@
 
 <section class="figs">
   <div class="wrap">
-    <h3 data-t="since">خبرة مثبتة من 2018</h3>
+    <h2 data-t="since">خبرة مثبتة من 2018</h2>
     <div class="row">
       <div class="fig"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><b>{{ config('landing_content.companies_count') }}</b><span data-t="s1">شركة أسسناها</span></div></div>
       <div class="fig"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6M14.5 20c.3-2.8 1.9-4.6 3.9-4.6S22 17.2 22 20"/></svg></span><div><b>+20</b><span data-t="s2">استشاري يتابع معك</span></div></div>
