@@ -66,7 +66,7 @@ h1{font-size:clamp(28px,2.9vw + 19px,58px);line-height:1.2;margin:0 0 18px;font-
 .recap div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #D9CFB8;padding-bottom:5px}
 .recap span{color:var(--mut)}
 .ticker{overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.track{display:inline-flex;gap:42px;padding:6px 0 22px;text-shadow:0 2px 10px rgba(0,0,0,.85);font-size:17px;animation:marq 32s linear infinite;font-weight:600}
+.track{display:inline-flex;gap:42px;padding:6px 0 22px;min-height:calc(28px + 1.6em);text-shadow:0 2px 10px rgba(0,0,0,.85);font-size:17px;animation:marq 32s linear infinite;font-weight:600}
 :root[dir=ltr] .track{animation-name:marqL}
 .track span{display:inline-flex;align-items:center;gap:42px}
 .track span::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold2)}
@@ -75,7 +75,7 @@ h1{font-size:clamp(28px,2.9vw + 19px,58px);line-height:1.2;margin:0 0 18px;font-
 
 /* screen 2 */
 .figs{background:var(--ivory);color:var(--ink);padding-block:22px 26px}
-.figs h3{text-align:center;margin:0 0 14px;font-size:19px}
+.figs h2{text-align:center;margin:0 0 14px;font-size:19px}
 .figs .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .fig{display:flex;align-items:center;justify-content:center;gap:16px;padding:4px 10px}
 .fig+.fig{border-inline-start:1px solid #CBBF9F}
@@ -109,7 +109,7 @@ footer small{color:#8f8778}
 footer .contact{font-style:normal;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:#8f8778;font-size:13px}footer .contact a{color:var(--gold2);padding-block:10px;display:inline-block;text-decoration:none}
 
 /* floating */
-.fab{position:fixed;z-index:7;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:row-reverse;align-items:center;gap:10px}
+.fab{position:fixed;z-index:7;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:row-reverse;align-items:flex-end;gap:10px}
 :root[dir=ltr] .fab{left:auto;right:max(16px,env(safe-area-inset-right,0px))}
 .fab .b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--wa);color:#fff;box-shadow:0 10px 28px rgba(37,211,102,.4);position:relative;flex:none;transition:background .2s}
 .fab .b:hover{background:var(--wa-hover)}
@@ -141,8 +141,10 @@ footer .links{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}footer
 @media(max-width:820px){.btn.cta{width:100%;max-width:520px}}
 
 /* Soft glow on the booking buttons; on phones the button stays pinned to the bottom, full width */
-@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(232,201,122,0),0 10px 26px rgba(201,162,75,.22)}50%{box-shadow:0 0 24px 3px rgba(232,201,122,.5),0 10px 30px rgba(201,162,75,.38)}}
-.btn.cta,.mbar .btn{animation:glow 2.8s ease-in-out infinite}
+/* The glow is a fixed shadow on a layer whose opacity breathes: the GPU fades it, nothing is redrawn per frame. */
+@keyframes glow{0%,100%{opacity:.15}50%{opacity:1}}
+.btn.cta,.mbar .btn{position:relative;box-shadow:0 10px 26px rgba(201,162,75,.22)}
+.btn.cta::after,.mbar .btn::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 24px 3px rgba(232,201,122,.5),0 10px 30px rgba(201,162,75,.3);opacity:.15;pointer-events:none;will-change:opacity;animation:glow 2.8s ease-in-out infinite}
 .mbar{display:none}
 @media(max-width:820px){
   .hero .cta{display:none}
@@ -152,4 +154,7 @@ footer .links{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}footer
   .fab{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
   footer{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 }
-@media(prefers-reduced-motion:reduce){.btn.cta,.mbar .btn{animation:none;box-shadow:0 0 18px 2px rgba(232,201,122,.35)}.mbar{transition:none}}
+@media(prefers-reduced-motion:reduce){.btn.cta::after,.mbar .btn::after{animation:none;opacity:.7}.mbar{transition:none}}
+/* The speech bubble floats beside the button without changing its box, so nothing moves when its text changes */
+.fab .bub{position:absolute;bottom:0;left:68px;width:max-content}
+:root[dir=ltr] .fab .bub{left:auto;right:68px}

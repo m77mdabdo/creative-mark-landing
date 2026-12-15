@@ -281,13 +281,9 @@ function showSuccess(p, id) {
   const bar = $('mbar');   // phones: the pinned booking button steps aside on the form too
   let formEdge = false;   // any part of the form showing: the bar leaves before it can cover the first field
   const apply = () => { const away = formOnScreen || typing; fab.classList.toggle('away', away); if (bar) bar.classList.toggle('away', away || formEdge); };
-  // The hero button that leads to the form gets the same room (the top WhatsApp link stays visible there).
-  const cta = document.querySelector('.cta'), seen = new Map();
   if ('IntersectionObserver' in window) {
-    const onSeen = es => { es.forEach(e => seen.set(e.target, e.isIntersecting)); formOnScreen = [...seen.values()].some(Boolean); apply(); };
-    new IntersectionObserver(onSeen, {rootMargin: '-15% 0px -15% 0px'}).observe(card);
+    new IntersectionObserver(es => { formOnScreen = es[0].isIntersecting; apply(); }, {rootMargin: '-15% 0px -15% 0px'}).observe(card);
     if (bar) new IntersectionObserver(es => { formEdge = es[0].isIntersecting; apply(); }).observe(card);
-    if (cta) new IntersectionObserver(onSeen).observe(cta);   // any part of the button showing
   }
   card.addEventListener('focusin', () => { typing = true; apply(); });
   card.addEventListener('focusout', () => setTimeout(() => { typing = card.contains(document.activeElement); apply(); }, 50));
@@ -302,7 +298,7 @@ if (!reduce) setInterval(() => { $('bub').classList.remove('on'); setTimeout(() 
 
 /* ---------------- video: only while visible; poster stays if autoplay is blocked ---------------- */
 const v = $('vid');
-// One video per screen shape: portrait 1080x1920 for phones, 1920x1012 for wider screens. Poster image stays until it plays.
+// One video per screen shape: portrait 720x1280 for phones, 1920x1012 for wider screens. Poster image stays until it plays.
 const mq = matchMedia('(max-width: 820px)');
 function pickVideo() {
   if (reduce) return;
