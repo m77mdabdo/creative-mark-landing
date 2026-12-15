@@ -57,6 +57,5 @@ return [
     'links' => array_filter([
         'profile' => $link('LINK_COMPANY_PROFILE', 'https://drive.google.com/file/d/1nlRbp4iKQDspJpmLWxLg-NtF0LaN0kW2/view'),
         'site' => $link('LINK_WEBSITE', 'https://www.creativemaark.com/ar'),
-        'check' => $link('LINK_SAUDI_READY_CHECK', 'https://investment.dareljamila.com/'),
     ]),
 ];

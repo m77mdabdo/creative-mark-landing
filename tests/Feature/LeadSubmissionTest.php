@@ -200,10 +200,10 @@ class LeadSubmissionTest extends TestCase
             'https://www.instagram.com/creative_mark.co', 'https://www.facebook.com/creativemark1',
             'https://www.youtube.com/@creativemark-b', 'https://www.linkedin.com/company/creativemark1/',
             'https://drive.google.com/file/d/1nlRbp4iKQDspJpmLWxLg-NtF0LaN0kW2/view', 'https://www.creativemaark.com/ar',
-            'https://investment.dareljamila.com/',
         ] as $url) {
             $this->assertMatchesRegularExpression('#<a href="'.preg_quote($url, '#').'" target="_blank" rel="noopener"#', $html, $url);
         }
+        $this->assertStringNotContainsString('investment.dareljamila.com', $html);   // removed from the footer on request
     }
 
     public function test_official_contact_details_and_structured_data(): void

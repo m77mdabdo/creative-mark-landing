@@ -100,7 +100,6 @@
     <div class="links">
       @isset($links['profile'])<a href="{{ $links['profile'] }}" target="_blank" rel="noopener" data-t="lnkProfile">ملف الشركة (PDF)</a>@endisset
       @isset($links['site'])<a href="{{ $links['site'] }}" target="_blank" rel="noopener" data-t="lnkSite">موقعنا</a>@endisset
-      @isset($links['check'])<a href="{{ $links['check'] }}" target="_blank" rel="noopener" data-t="lnkCheck">اختبار جاهزية الاستثمار</a>@endisset
       <a href="{{ route('privacy') }}" data-t="privacy">سياسة الخصوصية</a>
     </div>
     <address class="contact">

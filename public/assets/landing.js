@@ -24,7 +24,7 @@ const EN = {
   since:'Proven experience since 2018', s1:'companies founded', s2:'consultants with you', s3n:'1 year', s3:'after-sales services',
   jT:'Our journey with you to found your company', rT:'What our clients say', sample:'Sample reviews from the reference design, to be replaced with real client reviews (with consent) before launch.',
   city:'Riyadh, Saudi Arabia', privacy:'Privacy policy', waLabel:'WhatsApp',
-  addr:CFG.addressEn, lnkProfile:'Company profile (PDF)', lnkSite:'Our website', lnkCheck:'Saudi-Ready Check'
+  addr:CFG.addressEn, lnkProfile:'Company profile (PDF)', lnkSite:'Our website'
 };
 const AR = {}; document.querySelectorAll('[data-t]').forEach(el => AR[el.dataset.t] = el.textContent);
 const TICK = {ar: ['معك سنة كاملة من الخدمات التسويقية والمحاسبية مجاناً', 'بـ 15,000 ريال فقط', 'بدون رسوم مخفية', 'شامل الحساب البنكي', 'ملكية أجنبية 100%', 'خلال 25 يوم'],
