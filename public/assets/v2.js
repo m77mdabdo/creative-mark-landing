@@ -46,7 +46,16 @@
     }));
   }
 
-  /* booking buttons glow while they are fully on screen */
+  /* the flashing stops while the visitor scrolls and comes back once they have been still for a moment */
+  const root = document.documentElement;
+  let still;
+  addEventListener('scroll', () => {
+    if (!root.classList.contains('is-scrolling')) root.classList.add('is-scrolling');
+    clearTimeout(still);
+    still = setTimeout(() => root.classList.remove('is-scrolling'), 450);
+  }, {passive: true});
+
+  /* booking buttons flash while they are fully on screen */
   if ('IntersectionObserver' in window) {
     const glow = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), {threshold: .9});
     document.querySelectorAll('.go').forEach(b => glow.observe(b));
