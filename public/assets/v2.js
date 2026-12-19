@@ -46,6 +46,30 @@
     }));
   }
 
+  /* figures count up once, the first time they come into view (the real value is already in the page) */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const countUp = el => {
+      const to = +el.dataset.count, t0 = performance.now(), dur = 1300;
+      const step = t => {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = Math.round(to * (1 - (1 - k) ** 3)).toLocaleString('en-US');
+        if (k < 1) requestAnimationFrame(step);
+      };
+      el.textContent = '0';
+      requestAnimationFrame(step);
+    };
+    const counters = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      counters.unobserve(e.target);
+      countUp(e.target);
+    }), {threshold: .6});
+    document.querySelectorAll('[data-count]').forEach(el => {
+      el.style.display = 'inline-block';
+      el.style.minWidth = el.textContent.length + 'ch';   // the width holds steady while the digits change
+      counters.observe(el);
+    });
+  }
+
   /* the flashing stops while the visitor scrolls and comes back once they have been still for a moment */
   const root = document.documentElement;
   let still;

@@ -10,9 +10,7 @@
     <div class="tx">
       <h1 class="rv" id="s1t">عايز تستقر في السعودية <br>وتكون مستثمر هناك؟</h1>
       <p class="lead rv">إحنا معاك في رحلتك الاستثمارية في واحد من أسرع الأسواق نمواً في المنطقة، وفي كل خطوة لتأسيس شركتك في السعودية.</p>
-      <a class="go rv" href="#s7"><span class="pulse" aria-hidden="true"></span><span class="shine" aria-hidden="true"></span>اعرف إزاي تبدأ
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
-      </a>
+      @include('v2.partials.go')
     </div>
   </section>
 </div>

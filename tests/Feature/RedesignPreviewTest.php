@@ -19,7 +19,9 @@ class RedesignPreviewTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSee('عايز تستقر في السعودية', false)
             ->assertSee('img/r/logo.svg', false)
-            ->assertSee('class="go rv" href="#s7"', false);   // every booking button leads straight to the form
+            ->assertSee('class="go rv" href="#s7"', false)   // every booking button leads straight to the form
+            ->assertSee('ملكية أجنبية بدون شريك سعودي', false)
+            ->assertSee('data-count="25"', false);
         $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
     }
 }

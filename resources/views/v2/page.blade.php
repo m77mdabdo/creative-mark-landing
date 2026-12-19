@@ -20,6 +20,7 @@
 @include('v2.sections.header')
 <main>
 @include('v2.sections.s1')
+@include('v2.sections.c2')
 </main>
 <script src="{{ $asset('assets/v2.js') }}" defer></script>
 </body>

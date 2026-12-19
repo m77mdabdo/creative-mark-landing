@@ -15,8 +15,8 @@
     <button class="menu-close" id="menuClose" type="button" aria-label="إغلاق">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
-    @foreach ([['s1', 'البداية'], ['s2', 'ملكية 100%'], ['s3', 'التأسيس في 25 يوم'], ['s4', 'التكلفة'], ['s5', 'سنة مجاناً'], ['s6', 'ليه Creative Mark'], ['s7', 'احجز استشارتك']] as $i => [$id, $label])
-      <a href="#{{ $id }}"><small>0{{ $i + 1 }}</small>{{ $label }}</a>
+    @foreach ([['s1', 'البداية'], ['s2', 'ملكية 100%'], ['s3', 'التأسيس في 25 يوم'], ['s4', 'التكلفة'], ['s5', 'سنة مجاناً'], ['s6', 'ليه Creative Mark'], ['s7', 'احجز استشارتك']] as [$id, $label])
+      <a href="#{{ $id }}">{{ $label }}</a>
     @endforeach
   </nav>
 </div>
