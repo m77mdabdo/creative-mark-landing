@@ -68,9 +68,8 @@ img{display:block;max-width:100%}
   .pic img{object-position:left center}
   .pic::after{background:
     linear-gradient(90deg,rgba(5,5,5,0) 50%,rgba(5,5,5,.7) 88%,#050505),
-    linear-gradient(0deg,#050505 6%,rgba(5,5,5,.88) 34%,rgba(5,5,5,.25) 62%,rgba(5,5,5,0) 78%),
-    linear-gradient(180deg,#050505,rgba(5,5,5,0) 16%),
-    rgba(5,5,5,.18)}
+    linear-gradient(0deg,#050505,rgba(5,5,5,0) 18%),
+    linear-gradient(180deg,#050505,rgba(5,5,5,0) 16%)}
   .sec{align-items:flex-end;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
   .tx{width:100%;gap:16px}
   .sec h1,.sec h2{font-size:clamp(26px,7.7vw,32px);line-height:1.25;text-wrap:balance}
