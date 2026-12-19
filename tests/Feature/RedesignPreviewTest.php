@@ -18,7 +18,8 @@ class RedesignPreviewTest extends TestCase
         $this->get('/v2')->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSee('عايز تستقر في السعودية', false)
-            ->assertSee('img/r/logo.svg', false);
+            ->assertSee('img/r/logo.svg', false)
+            ->assertSee('class="go rv" href="#s7"', false);   // every booking button leads straight to the form
         $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
     }
 }
