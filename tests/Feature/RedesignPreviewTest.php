@@ -23,7 +23,9 @@ class RedesignPreviewTest extends TestCase
             ->assertSee('ملكية أجنبية بدون شريك سعودي', false)
             ->assertSee('data-count="25"', false)
             ->assertSee('احجز استشارتك المجانية الآن', false)
-            ->assertSee('https://wa.me/', false);
+            ->assertSee('https://wa.me/', false)
+            ->assertSee('data-count="15000"', false)
+            ->assertSee('سنة كاملة مجاناً', false);
         $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
     }
 }
