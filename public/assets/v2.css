@@ -131,8 +131,8 @@ img{display:block;max-width:100%}
 .go.lit .pulse{animation:ring 1.5s ease-out infinite;will-change:transform,opacity}
 @keyframes halo{0%,100%{opacity:.25}50%{opacity:1}}
 @keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.14,1.5);opacity:0}}
-.is-scrolling .go::before,.is-scrolling .go.lit::before{animation:none;opacity:0}
-.is-scrolling .go .pulse,.is-scrolling .go .shine::after{animation:none}
+.go.quiet::before{animation:none;opacity:0}
+.go.quiet .pulse,.go.quiet .shine::after{animation:none}
 
 /* ---------- reveal on scroll ---------- */
 .js .rv{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}

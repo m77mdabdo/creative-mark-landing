@@ -18,17 +18,17 @@
   menu.addEventListener('click', e => { if (e.target === menu || e.target.closest('a')) openMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) openMenu(false); });
 
-  /* gold line under the header follows the scroll */
+  /* gold line under the header follows the scroll. The page height is measured only when it can change
+     (load, resize, content growing), never during scrolling, so each frame only writes a transform. */
   const bar = $('progress');
-  let queued = false;
-  const paint = () => {
-    queued = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-  };
+  let max = 1, queued = false;
+  const measure = () => { max = Math.max(1, document.documentElement.scrollHeight - innerHeight); paint(); };
+  const paint = () => { queued = false; bar.style.transform = `scaleX(${Math.min(1, scrollY / max)})`; };
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, {passive: true});
-  addEventListener('resize', paint, {passive: true});
-  paint();
+  addEventListener('resize', measure, {passive: true});
+  addEventListener('load', measure);
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+  measure();
 
   /* text rises in once, the first time it comes into view */
   if (!reduce && 'IntersectionObserver' in window) {
@@ -52,7 +52,7 @@
       const to = +el.dataset.count, t0 = performance.now(), dur = 1300;
       const step = t => {
         const k = Math.min(1, (t - t0) / dur);
-        el.textContent = Math.round(to * (1 - (1 - k) ** 3)).toLocaleString('en-US');
+        el.textContent = String(Math.round(to * (1 - (1 - k) ** 3))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');   // 15,000 (no Intl: its first call is slow on phones)
         if (k < 1) requestAnimationFrame(step);
       };
       el.textContent = '0';
@@ -71,12 +71,13 @@
   }
 
   /* the flashing stops while the visitor scrolls and comes back once they have been still for a moment */
-  const root = document.documentElement;
-  let still;
+  // Only the buttons get the 'quiet' class, so starting and stopping a scroll restyles a few elements, not the page.
+  const buttons = [...document.querySelectorAll('.go')];
+  let still, quiet = false;
   addEventListener('scroll', () => {
-    if (!root.classList.contains('is-scrolling')) root.classList.add('is-scrolling');
+    if (!quiet) { quiet = true; buttons.forEach(b => b.classList.add('quiet')); }
     clearTimeout(still);
-    still = setTimeout(() => root.classList.remove('is-scrolling'), 450);
+    still = setTimeout(() => { quiet = false; buttons.forEach(b => b.classList.remove('quiet')); }, 450);
   }, {passive: true});
 
   /* phones: the booking bar and the WhatsApp button step aside while the form itself is on screen */
