@@ -8,7 +8,6 @@
   </picture>
   <section class="sec" id="s1" aria-labelledby="s1t">
     <div class="tx">
-      <span class="num rv">01 / 07</span>
       <h1 class="rv" id="s1t">عايز تستقر في السعودية <br>وتكون مستثمر هناك؟</h1>
       <p class="lead rv">إحنا معاك في رحلتك الاستثمارية في واحد من أسرع الأسواق نمواً في المنطقة، وفي كل خطوة لتأسيس شركتك في السعودية.</p>
       <a class="go rv" href="#s2"><span class="shine" aria-hidden="true"></span>اعرف إزاي تبدأ
