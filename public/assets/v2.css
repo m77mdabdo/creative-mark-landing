@@ -63,21 +63,23 @@ img{display:block;max-width:100%}
 }
 
 @media(max-width:820px){
-  .pic{width:100vw}
-  .pic img{object-position:center 40%}
+  /* phones: the photo stands on the left (86% of the width), the text sits low on the right, above the booking bar */
+  .pic{width:72vw}
+  .pic img{object-position:left center}
   .pic::after{background:
-    linear-gradient(0deg,#050505 6%,rgba(5,5,5,.88) 34%,rgba(5,5,5,.25) 62%,rgba(5,5,5,0) 78%),
-    linear-gradient(180deg,rgba(5,5,5,.8),rgba(5,5,5,0) 16%)}
-  .sec{align-items:flex-end;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-  .tx{width:100%}
-  .sec h1,.sec h2{font-size:clamp(24px,6.6vw,31px);line-height:1.35}
-  .tx{gap:14px}
-  .go{min-height:52px;font-size:17px;padding:0 24px}
-  .big{font-size:clamp(60px,19vw,84px)}
+    linear-gradient(90deg,rgba(5,5,5,0) 50%,rgba(5,5,5,.7) 88%,#050505),
+    linear-gradient(0deg,#050505,rgba(5,5,5,0) 18%),
+    linear-gradient(180deg,#050505,rgba(5,5,5,0) 16%)}
+  .sec{align-items:flex-end;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+  .tx{width:100%;gap:16px}
+  .sec h1,.sec h2{font-size:clamp(26px,7.7vw,32px);line-height:1.25;text-wrap:balance}
+  .go{min-height:54px;font-size:17px;padding:0 26px}
+  .big{font-size:clamp(64px,20vw,88px)}
   .boxes{gap:10px}
   .boxes li{padding:12px 8px;font-size:15px}
   .boxes svg{width:26px;height:26px}
 }
+@media(max-width:520px){.pic{width:86vw}}
 /* phone turned sideways: little height, so everything gets tighter and the photo shows beside the text */
 @media(max-height:520px) and (orientation:landscape){
   :root{--hdr:52px}
@@ -100,7 +102,8 @@ img{display:block;max-width:100%}
 /* ---------- call to action ---------- */
 .go{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 28px;border-radius:16px;background:#fff;color:#1d1608;font:800 18px/1 Alexandria,sans-serif;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:background .25s,color .25s,transform .25s}
 .go svg{width:20px;height:20px;transition:transform .25s}
-.go:hover,.go:focus-visible{background:var(--gold);color:#111;transform:translateY(-2px)}
+.go:hover,.go:focus-visible,.go.lit{background:var(--gold);color:#111}
+.go:hover,.go:focus-visible{transform:translateY(-2px)}
 .go:hover svg,.go:focus-visible svg{transform:translateX(-5px)}
 /* a band of light crosses the button every few seconds */
 .go .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none}
@@ -132,11 +135,24 @@ img{display:block;max-width:100%}
 /* section headings (h2) are a step smaller than the opening headline and wrap evenly on every width */
 .sec h2{font-size:clamp(28px,1.8vw + 16px,46px);text-wrap:balance}
 .sec h2 br{display:none}
-@media(max-width:820px){.sec h2{font-size:clamp(24px,6.4vw,30px)}}
+@media(max-width:820px){.sec h2{font-size:clamp(26px,7.7vw,32px)}}
 @media(max-height:520px) and (orientation:landscape){.sec h2{font-size:clamp(20px,3vw,26px)}}
 /* iPhone/Android: when the browser bars slide away the screen gets taller than 100svh. The photo uses the
    tallest size (lvh) so no black strip shows under it; the text still sits within the smallest size (svh). */
 @supports (height:100lvh){
   .pic{height:100lvh}
   .chap>.sec:first-of-type{margin-top:-100lvh}
+}
+
+/* ---------- phones: booking bar along the bottom + WhatsApp button above it ---------- */
+.dock,.wa-fab{display:none}
+@media(max-width:820px){
+  .dock{display:flex;justify-content:center;position:fixed;z-index:32;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s}
+  .dock .go{width:100%;max-width:520px;justify-content:center;min-height:58px;font-size:17px;background:var(--gold);color:#111}
+  .dock.away{transform:translateY(140%);opacity:0;pointer-events:none}
+  .wa-fab{display:grid;place-items:center;position:fixed;z-index:33;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:#25D366;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .2s,opacity .3s}
+  .wa-fab svg{width:32px;height:32px}
+  .wa-fab::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #25D366;animation:waring 2.4s ease-out infinite;will-change:transform,opacity}
+  .wa-fab.away{opacity:0;transform:scale(.8);pointer-events:none}
+  @keyframes waring{0%{transform:scale(.85);opacity:.8}100%{transform:scale(1.35);opacity:0}}
 }

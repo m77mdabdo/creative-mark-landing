@@ -21,7 +21,9 @@ class RedesignPreviewTest extends TestCase
             ->assertSee('img/r/logo.svg', false)
             ->assertSee('class="go rv" href="#s7"', false)   // every booking button leads straight to the form
             ->assertSee('ملكية أجنبية بدون شريك سعودي', false)
-            ->assertSee('data-count="25"', false);
+            ->assertSee('data-count="25"', false)
+            ->assertSee('احجز استشارتك المجانية الآن', false)
+            ->assertSee('https://wa.me/', false);
         $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
     }
 }

@@ -22,6 +22,7 @@
 @include('v2.sections.s1')
 @include('v2.sections.c2')
 </main>
+@include('v2.partials.dock')
 <script src="{{ $asset('assets/v2.js') }}" defer></script>
 </body>
 </html>

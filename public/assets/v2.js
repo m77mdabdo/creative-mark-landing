@@ -79,9 +79,19 @@
     still = setTimeout(() => root.classList.remove('is-scrolling'), 450);
   }, {passive: true});
 
-  /* booking buttons flash while they are fully on screen */
+  /* phones: the booking bar and the WhatsApp button step aside while the form itself is on screen */
+  const form = $('formBox'), dock = $('dock'), wa = $('waFab');
+  if (form && 'IntersectionObserver' in window) {
+    new IntersectionObserver(es => es.forEach(e => {
+      dock && dock.classList.toggle('away', e.isIntersecting);
+      wa && wa.classList.toggle('away', e.isIntersecting);
+    }), {threshold: .15}).observe(form);
+  }
+
+  /* booking buttons flash while they are fully on screen (the booking bar always, while it is shown) */
   if ('IntersectionObserver' in window) {
     const glow = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), {threshold: .9});
-    document.querySelectorAll('.go').forEach(b => glow.observe(b));
+    document.querySelectorAll('.sec .go').forEach(b => glow.observe(b));
+    dock && dock.querySelector('.go').classList.add('lit');
   }
 })();
