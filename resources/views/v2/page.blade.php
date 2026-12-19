@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Creative Mark | أسس شركتك في السعودية</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+{{-- The first screen needs the Kingdom Centre photo and two faces: fetch them before anything else. --}}
+<link rel="preload" as="image" href="{{ asset('img/r/s1-kingdom-m.webp') }}" media="(max-width: 820px)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="{{ asset('img/r/s1-kingdom-960.webp') }} 960w, {{ asset('img/r/s1-kingdom-1280.webp') }} 1280w, {{ asset('img/r/s1-kingdom-1920.webp') }} 1920w" imagesizes="62vw" media="(min-width: 821px)" fetchpriority="high">
+@foreach (['alexandria-arabic-800', 'plex-arabic-400'] as $font)
+<link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/'.$font.'.woff2') }}" crossorigin>
+@endforeach
+<style>{!! file_get_contents(public_path('assets/v2-fonts.css')) !!}</style>
+<link rel="stylesheet" href="{{ $asset('assets/v2.css') }}">
+</head>
+<body>
+@include('v2.sections.header')
+<main>
+@include('v2.sections.s1')
+</main>
+<script src="{{ $asset('assets/v2.js') }}" defer></script>
+</body>
+</html>

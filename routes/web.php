@@ -18,6 +18,7 @@ $stateless = [
     \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
 ];
 Route::get('/', [LandingController::class, 'show'])->withoutMiddleware($stateless)->name('landing');
+Route::get('/v2', [LandingController::class, 'preview'])->withoutMiddleware($stateless)->name('landing.v2');
 Route::get('/privacy', [LandingController::class, 'privacy'])->withoutMiddleware($stateless)->name('privacy');
 Route::get('/robots.txt', [LandingController::class, 'robots'])->withoutMiddleware($stateless);
 Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->withoutMiddleware($stateless);

@@ -1,0 +1,54 @@
+// Creative Mark redesign: menu, scroll progress, reveal-on-scroll, glowing buttons.
+// Scroll work is batched into one animation frame and only writes a transform.
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+
+  /* menu */
+  const menu = $('menu'), burger = $('burger');
+  const openMenu = open => {
+    menu.hidden = !open;
+    burger.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    (open ? menu.querySelector('a') : burger).focus({preventScroll: true});
+  };
+  burger.addEventListener('click', () => openMenu(true));
+  $('menuClose').addEventListener('click', () => openMenu(false));
+  menu.addEventListener('click', e => { if (e.target === menu || e.target.closest('a')) openMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) openMenu(false); });
+
+  /* gold line under the header follows the scroll */
+  const bar = $('progress');
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, {passive: true});
+  addEventListener('resize', paint, {passive: true});
+  paint();
+
+  /* text rises in once, the first time it comes into view */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.remove('pre');
+      io.unobserve(e.target);
+    }), {threshold: .2});
+    // what is already on screen when the page opens stays visible: no delay before the visitor can read it
+    document.querySelectorAll('.tx').forEach(tx => tx.querySelectorAll('.rv').forEach((el, i) => {
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.classList.add('pre');
+      el.style.transitionDelay = (i * 90) + 'ms';
+      io.observe(el);
+    }));
+  }
+
+  /* booking buttons glow while they are fully on screen */
+  if ('IntersectionObserver' in window) {
+    const glow = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('lit', e.isIntersecting)), {threshold: .9});
+    document.querySelectorAll('.go').forEach(b => glow.observe(b));
+  }
+})();

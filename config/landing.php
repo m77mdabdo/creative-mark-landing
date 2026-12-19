@@ -22,6 +22,9 @@ return [
 
     'noindex' => (bool) env('LANDING_NOINDEX', true),
 
+    // The redesign is built at /v2 while it is in progress. Off unless this is set (never on the live site).
+    'v2_preview' => (bool) env('LANDING_V2_PREVIEW', false),
+
     'admin' => [
         'name' => env('ADMIN_NAME', 'Creative Mark Admin'),
         'email' => env('ADMIN_EMAIL', 'admin@example.com'),

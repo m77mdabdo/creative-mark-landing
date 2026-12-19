@@ -1,0 +1,24 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class RedesignPreviewTest extends TestCase
+{
+    public function test_preview_is_hidden_unless_switched_on(): void
+    {
+        config(['landing.v2_preview' => false]);
+        $this->get('/v2')->assertNotFound();
+    }
+
+    public function test_preview_renders_uncached_and_unindexed_when_on(): void
+    {
+        config(['landing.v2_preview' => true]);
+        $this->get('/v2')->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('عايز تستقر في السعودية', false)
+            ->assertSee('img/r/logo.svg', false);
+        $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
+    }
+}

@@ -43,6 +43,16 @@ class LandingController extends Controller
         ]);
     }
 
+    /** The redesign in progress: only where LANDING_V2_PREVIEW is set, never cached, never indexed. */
+    public function preview(): Response
+    {
+        abort_unless(config('landing.v2_preview'), 404);
+
+        return response(view('v2.page', [
+            'waLink' => 'https://wa.me/'.config('landing.wa_number').'?text='.rawurlencode('السلام عليكم، عاوز أحجز استشارة لتأسيس شركة في السعودية.'),
+        ])->render())->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
     /** While LANDING_NOINDEX is on, search engines are asked to stay out; on the live site they get the sitemap. */
     public function robots(): Response
     {
