@@ -89,4 +89,15 @@ class ShortFormTest extends TestCase
         $this->assertStringContainsString('ناوي يبدأ: فوراً', $text);
         $this->assertStringNotContainsString('الشركة:', $text);
     }
+
+    public function test_booking_never_waits_for_google_where_the_server_cannot_answer_first(): void
+    {
+        // php artisan serve / CLI: no fastcgi_finish_request, so the visitor would wait for the sheet; the minute sync sends it
+        $this->assertFalse(\App\Http\Controllers\LeadController::answersBeforeAfterwork());
+        config(['landing.sheets.url' => 'https://sheets.example.test/exec', 'landing.sheets.secret' => 's3cret']);
+        \Illuminate\Support\Facades\Http::fake();
+        $this->postJson('/leads', $this->payload())->assertOk();
+        \Illuminate\Support\Facades\Http::assertNothingSent();
+        $this->assertNull(Lead::sole()->sheet_synced_at);   // still pending: leads:sync-sheet picks it up
+    }
 }

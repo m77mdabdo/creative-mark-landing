@@ -30,12 +30,16 @@ class LeadController extends Controller
             $id = $lead->id;
             // Runs after the visitor already has the answer.
             dispatch(function () use ($id) {
-                try {
-                    if (\Illuminate\Support\Facades\Cache::add('sheet-sync-kick', 1, 15)) {
-                        app(SheetSync::class)->syncPending(limit: 200);
+                // Only where the server hands the visitor their answer first (PHP-FPM / LiteSpeed). Elsewhere
+                // (php artisan serve) the visitor would wait for Google; the every-minute sync sends it instead.
+                if (self::answersBeforeAfterwork()) {
+                    try {
+                        if (\Illuminate\Support\Facades\Cache::add('sheet-sync-kick', 1, 15)) {
+                            app(SheetSync::class)->syncPending(limit: 200);
+                        }
+                    } catch (\Throwable $e) {
+                        Log::warning('sheet sync after lead failed', ['lead' => $id, 'e' => $e->getMessage()]);
                     }
-                } catch (\Throwable $e) {
-                    Log::warning('sheet sync after lead failed', ['lead' => $id, 'e' => $e->getMessage()]);
                 }
                 if ($to = config('landing.notify_email')) {
                     try {
@@ -52,6 +56,12 @@ class LeadController extends Controller
             'id' => $lead->code,
             'duplicate' => $lead->is_duplicate || $replayed,
         ]);
+    }
+
+    /** True when the response reaches the visitor before the work queued with afterResponse() runs. */
+    public static function answersBeforeAfterwork(): bool
+    {
+        return function_exists('fastcgi_finish_request') || function_exists('litespeed_finish_request');
     }
 
     public function token(): JsonResponse
