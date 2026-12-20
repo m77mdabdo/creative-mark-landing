@@ -173,3 +173,12 @@ img{display:block;max-width:100%}
 @media(max-height:520px) and (orientation:landscape){.price b{font-size:34px}.price span{font-size:18px}.free{font-size:26px}.checks{font-size:14px;gap:4px}.chips li{font-size:13px;padding:6px 10px}}
 .price span,.dock .go{white-space:nowrap}
 @media(max-width:370px){.dock .go{font-size:15px;padding:0 16px;gap:8px}.price{padding:8px 16px;gap:8px}.price b{font-size:34px}.price span{font-size:18px}}
+/* short portrait phones (iPhone SE class): keep the "25 days" chapter inside the screen above the booking bar */
+@media(max-width:520px) and (max-height:700px) and (orientation:portrait){
+  .sec h1,.sec h2{font-size:24px}
+  .big{font-size:52px}
+  .sub{margin-top:2px}
+  .boxes{gap:8px}
+  .boxes li{grid-auto-flow:column;justify-content:center;align-items:center;padding:10px 6px;gap:6px;font-size:13.5px;border-radius:12px}
+  .boxes svg{width:20px;height:20px}
+}
