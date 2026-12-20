@@ -59,12 +59,15 @@ class RedesignPreviewTest extends TestCase
             ->assertSee('translated from Arabic', false)
             ->assertSee('"lang":"en"', false)
             ->assertSee('href="/v2"', false)               // switch back to Arabic
+            ->assertSee('img/r/s2-ministry-en-m.webp', false) // copies prepared mirrored, so the sign and the map read right
+            ->assertSee('img/r/s4-map-en-1920.webp', false)
             ->assertDontSee('fbevents.js', false);
         // every section, field and choice of the Arabic page is on the English page too
         $ar = $this->get('/v2')->getContent();
         foreach (['id="s1"', 'id="s2"', 'id="s3"', 'id="s4"', 'id="s5"', 'id="s6"', 'id="s7"', 'name="hasCo"', 'name="sub"', 'name="start"', 'id="act"', 'id="showName"', 'id="site"'] as $needle) {
             $this->assertSame(substr_count($ar, $needle), substr_count($res->getContent(), $needle), $needle);
         }
+        $this->assertStringNotContainsString('-en-', $ar);   // the Arabic page keeps its own photos
         $this->assertSame(substr_count($ar, 'class="rev"'), substr_count($res->getContent(), 'class="rev"'));
         $this->assertSame(substr_count($ar, '<option value="'), substr_count($res->getContent(), '<option value="'));
     }

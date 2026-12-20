@@ -1,9 +1,10 @@
 {{-- Chapter 4: the map of Saudi Arabia, behind "why us": figures, the ministry badge and client reviews. --}}
+@php($pic = $lang === 'en' ? '-en' : '')   {{-- English: a copy prepared mirrored, see v2.css --}}
 <div class="chap" id="c4">
   <picture class="pic">
-    <source media="(max-width: 820px)" srcset="{{ asset('img/r/s4-map-m.webp') }}" width="401" height="874">
-    <img src="{{ asset('img/r/s4-map-1280.webp') }}"
-         srcset="{{ asset('img/r/s4-map-960.webp') }} 960w, {{ asset('img/r/s4-map-1280.webp') }} 1280w, {{ asset('img/r/s4-map-1920.webp') }} 1920w"
+    <source media="(max-width: 820px)" srcset="{{ asset('img/r/s4-map'.$pic.'-m.webp') }}" width="401" height="874">
+    <img src="{{ asset('img/r/s4-map'.$pic.'-1280.webp') }}"
+         srcset="{{ asset('img/r/s4-map'.$pic.'-960.webp') }} 960w, {{ asset('img/r/s4-map'.$pic.'-1280.webp') }} 1280w, {{ asset('img/r/s4-map'.$pic.'-1920.webp') }} 1920w"
          sizes="62vw" width="1920" height="1080" alt="{{ __('v2.alt_map') }}" loading="lazy" decoding="async">
   </picture>
 

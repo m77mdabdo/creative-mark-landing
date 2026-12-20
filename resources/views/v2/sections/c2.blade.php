@@ -1,9 +1,10 @@
 {{-- Chapter 2: Ministry of Investment building, held in place behind two sections (100% ownership, 25 days). --}}
+@php($pic = $lang === 'en' ? '-en' : '')   {{-- English: a copy prepared mirrored, see v2.css --}}
 <div class="chap" id="c2">
   <picture class="pic">
-    <source media="(max-width: 820px)" srcset="{{ asset('img/r/s2-ministry-m.webp') }}" width="540" height="1076">
-    <img src="{{ asset('img/r/s2-ministry-1280.webp') }}"
-         srcset="{{ asset('img/r/s2-ministry-960.webp') }} 960w, {{ asset('img/r/s2-ministry-1280.webp') }} 1280w, {{ asset('img/r/s2-ministry-1920.webp') }} 1920w"
+    <source media="(max-width: 820px)" srcset="{{ asset('img/r/s2-ministry'.$pic.'-m.webp') }}" width="540" height="1076">
+    <img src="{{ asset('img/r/s2-ministry'.$pic.'-1280.webp') }}"
+         srcset="{{ asset('img/r/s2-ministry'.$pic.'-960.webp') }} 960w, {{ asset('img/r/s2-ministry'.$pic.'-1280.webp') }} 1280w, {{ asset('img/r/s2-ministry'.$pic.'-1920.webp') }} 1920w"
          sizes="62vw" width="1915" height="1076" alt="{{ __('v2.alt_ministry') }}" loading="lazy" decoding="async">
   </picture>
 
