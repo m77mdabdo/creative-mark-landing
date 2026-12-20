@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{ __('v2.title') }}</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#050505">
-<link rel="alternate" hreflang="{{ $lang === 'en' ? 'ar' : 'en' }}" href="{{ url($otherUrl) }}">
+@include('v2.partials.seo', ['description' => __('v2.meta_description'), 'path' => $lang === 'en' ? '/en' : '/', 'altPath' => $lang === 'en' ? '/' : '/en'])
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ asset('site.webmanifest') }}">
 {{-- The first screen needs the Kingdom Centre photo and two faces: fetch them before anything else. --}}
 <link rel="preload" as="image" href="{{ asset('img/r/s1-kingdom-m.webp') }}" media="(max-width: 820px)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="{{ asset('img/r/s1-kingdom-960.webp') }} 960w, {{ asset('img/r/s1-kingdom-1280.webp') }} 1280w, {{ asset('img/r/s1-kingdom-1920.webp') }} 1920w" imagesizes="62vw" media="(min-width: 821px)" fetchpriority="high">

@@ -13,7 +13,7 @@
       @if ($site)<a href="{{ $site }}" target="_blank" rel="noopener">{{ __('v2.footer_site') }}</a>@endif
       @isset($links['profile'])<a href="{{ $links['profile'] }}" target="_blank" rel="noopener">{{ __('v2.footer_profile') }}</a>@endisset
       <a href="#s7">{{ __('v2.cta_header') }}</a>
-      <a href="{{ route('privacy') }}" target="_blank" rel="noopener">{{ __('v2.privacy') }}</a>
+      <a href="{{ route($lang === 'en' ? 'privacy.en' : 'privacy') }}" target="_blank" rel="noopener">{{ __('v2.privacy') }}</a>
     </nav>
     <address class="foot-col">
       <h2>{{ __('v2.footer_contact') }}</h2>

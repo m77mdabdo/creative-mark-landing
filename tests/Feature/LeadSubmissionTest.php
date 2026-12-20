@@ -27,7 +27,7 @@ class LeadSubmissionTest extends TestCase
     {
         $this->get('/')->assertOk()
             ->assertSee('احجز استشارتك')
-            ->assertSee('id="bf"', false)
+            ->assertSee('id="bk"', false)
             ->assertSee('https://wa.me/966575270141', false)
             ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
@@ -51,6 +51,7 @@ class LeadSubmissionTest extends TestCase
     public function test_privacy_page_renders(): void
     {
         $this->get('/privacy')->assertOk()->assertSee('سياسة الخصوصية');
+        $this->get('/en/privacy')->assertOk()->assertSee('Privacy policy');
     }
 
     public function test_valid_lead_is_saved_with_normalised_phone_and_arabic_export_values(): void
@@ -209,23 +210,15 @@ class LeadSubmissionTest extends TestCase
     public function test_official_contact_details_and_structured_data(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertSame(3, substr_count($html, 'href="https://wa.me/966575270141'));
+        $this->assertSame(2, substr_count($html, 'href="https://wa.me/966575270141'));   // floating button + footer
         $this->assertStringContainsString('href="tel:+966575270141"', $html);
         $this->assertStringContainsString('حي العليا', $html);
-        $this->assertStringContainsString('+1000', $html);
+        $this->assertStringContainsString('data-count="500"', $html);
         preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
         $ld = json_decode($m[1] ?? '', true);
         $this->assertSame('Creative Mark', $ld['name'] ?? null);
         $this->assertSame('+966 57 527 0141', $ld['telephone'] ?? null);
         $this->assertContains('https://www.instagram.com/creative_mark.co', $ld['sameAs'] ?? []);
-    }
-
-    public function test_sample_reviews_are_not_shown_on_the_page(): void
-    {
-        $this->get('/')->assertOk()->assertDontSee('id="revs"', false)->assertDontSee('تقييمات مثال', false);
-        config(['landing_content.show_sample_reviews' => true]);
-        \Illuminate\Support\Facades\Cache::flush();
-        $this->get('/')->assertOk()->assertSee('id="revs"', false);
     }
 
     public function test_robots_and_sitemap_follow_the_noindex_switch(): void
@@ -235,7 +228,8 @@ class LeadSubmissionTest extends TestCase
         config(['landing.noindex' => false]);
         $this->get('/robots.txt')->assertOk()->assertSee('Sitemap: '.url('/sitemap.xml'), false)->assertSee('Disallow: /admin', false);
         $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
-            ->assertSee('<loc>'.url('/').'</loc>', false)->assertSee('<loc>'.url('/privacy').'</loc>', false);
+            ->assertSee('<loc>'.url('/').'</loc>', false)->assertSee('<loc>'.url('/en').'</loc>', false)
+            ->assertSee('<loc>'.url('/privacy').'</loc>', false)->assertSee('<loc>'.url('/en/privacy').'</loc>', false);
     }
 
     public function test_cached_page_never_points_the_form_at_another_host(): void

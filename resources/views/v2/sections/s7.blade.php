@@ -80,7 +80,7 @@
 
         <button class="send" id="sb" type="submit">{{ __('v2.f_send') }}</button>
         <p class="f-msg" id="er" role="alert"></p>
-        <p class="fine">{{ __('v2.f_fine') }} <a href="{{ route('privacy') }}" target="_blank" rel="noopener">{{ __('v2.privacy') }}</a></p>
+        <p class="fine">{{ __('v2.f_fine') }} <a href="{{ route($lang === 'en' ? 'privacy.en' : 'privacy') }}" target="_blank" rel="noopener">{{ __('v2.privacy') }}</a></p>
       </form>
       <div id="doneBox" hidden></div>
     </div>

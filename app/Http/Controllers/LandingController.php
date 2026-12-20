@@ -21,44 +21,48 @@ class LandingController extends Controller
             ->header('X-LiteSpeed-Cache-Control', 'public,max-age=300');
     }
 
+    /** The page in Arabic, at / */
     public function show(): Response
     {
-        return $this->cached('landing', fn () => $this->landingView());
+        app()->setLocale('ar');
+
+        return $this->cached('landing', fn () => $this->page('ar'));
     }
 
-    private function landingView(): \Illuminate\Contracts\View\View
+    /** The same page in English, at /en */
+    public function showEn(): Response
     {
-        $wa = config('landing.wa_number');
+        app()->setLocale('en');
 
-        return view('landing', [
-            'waLink' => 'https://wa.me/'.$wa.'?text='.rawurlencode('السلام عليكم، عاوز أحجز استشارة لتأسيس شركة في السعودية.'),
-            'clientConfig' => [
+        return $this->cached('landing', fn () => $this->page('en'));
+    }
+
+    /** The address the redesign was previewed at, kept so old links still land on the page. */
+    public function legacyPreview(?string $lang = null): \Illuminate\Http\RedirectResponse
+    {
+        return redirect($lang === 'en' ? '/en' : '/', 301);
+    }
+
+    /** localhost, this computer, or an address on the home / office network */
+    public static function isLocalHost(string $host): bool
+    {
+        return in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.local')
+            || (bool) preg_match('/^(10|127)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./', $host);
+    }
+
+    private function page(string $lang): \Illuminate\Contracts\View\View
+    {
+        $en = $lang === 'en';
+        $px = Setting::pixels();
+
+        return view('v2.page', [
+            'lang' => $lang,
+            'pixels' => ! self::isLocalHost(request()->getHost()),   // tests on a computer or phone at home never reach the ad accounts
+            'formConfig' => [
                 'endpoint' => route('leads.store', absolute: false),  // same-origin whatever host served the page
                 'tokenUrl' => route('leads.token', absolute: false),
-                'wa' => $wa,
-                'addressEn' => config('landing.address.en'),
-                'reviews' => config('landing_content.reviews'),
-                'adsLabel' => ($px = Setting::pixels())['google_ads'] && $px['google_ads_label']
-                    ? $px['google_ads'].'/'.$px['google_ads_label'] : null,
-            ],
-        ]);
-    }
-
-    /** The redesign in progress: only where LANDING_V2_PREVIEW is set, never cached, never indexed. */
-    public function preview(string $lang = 'ar'): Response
-    {
-        abort_unless(config('landing.v2_preview'), 404);
-        app()->setLocale($lang);
-        $en = $lang === 'en';
-
-        return response(view('v2.page', [
-            'lang' => $lang,
-            'pixels' => false,   // the preview never reports visits or bookings to the ad platforms
-            'formConfig' => [
-                'endpoint' => route('leads.store', absolute: false),
-                'tokenUrl' => route('leads.token', absolute: false),
                 'wa' => config('landing.wa_number'),
-                'adsLabel' => null,
+                'adsLabel' => $px['google_ads'] && $px['google_ads_label'] ? $px['google_ads'].'/'.$px['google_ads_label'] : null,
                 'lang' => $lang,
             ],
             'i18n' => __('v2.js') + [   // the words the page's scripts write
@@ -66,16 +70,11 @@ class LandingController extends Controller
                 'activities' => __('v2.activities'),
                 'starts' => __('v2.starts'),
             ],
-            'otherUrl' => $en ? route('landing.v2', absolute: false) : route('landing.v2.en', absolute: false),
+            'otherUrl' => $en ? route('landing', absolute: false) : route('landing.en', absolute: false),
             'reviews' => config($en ? 'landing_v2.reviews_en' : 'landing_v2.reviews'),
             'pastBookings' => config($en ? 'landing_v2.past_bookings_en' : 'landing_v2.past_bookings'),
             'waLink' => 'https://wa.me/'.config('landing.wa_number').'?text='.rawurlencode(__('v2.wa_text')),
-        ])->render())->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex, nofollow');
-    }
-
-    public function previewEn(): Response
-    {
-        return $this->preview('en');
+        ]);
     }
 
     /**
@@ -125,7 +124,7 @@ class LandingController extends Controller
 
     public function sitemap(): Response
     {
-        $urls = collect(['/', '/privacy'])->map(fn ($p) => '<url><loc>'.e(url($p)).'</loc></url>')->implode('');
+        $urls = collect(['/', '/en', '/privacy', '/en/privacy'])->map(fn ($p) => '<url><loc>'.e(url($p)).'</loc></url>')->implode('');
 
         return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>')
             ->header('Content-Type', 'application/xml; charset=UTF-8')->header('Cache-Control', 'public, max-age=3600');
@@ -133,6 +132,15 @@ class LandingController extends Controller
 
     public function privacy(): Response
     {
-        return $this->cached('privacy', fn () => view('privacy'));
+        app()->setLocale('ar');
+
+        return $this->cached('privacy', fn () => view('v2.privacy', ['lang' => 'ar', 'otherUrl' => route('privacy.en', absolute: false)]));
+    }
+
+    public function privacyEn(): Response
+    {
+        app()->setLocale('en');
+
+        return $this->cached('privacy', fn () => view('v2.privacy', ['lang' => 'en', 'otherUrl' => route('privacy', absolute: false)]));
     }
 }

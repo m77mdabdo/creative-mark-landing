@@ -86,6 +86,29 @@ return [
     'footer_city' => 'Riyadh, Saudi Arabia',
     'footer_rights' => 'All rights reserved',
 
+    'meta_description' => 'Set up your company in Saudi Arabia with 100% foreign ownership in 25 days: investment licence and commercial registration through to your bank account for SAR 15,000, plus a full year of free marketing and accounting consulting.',
+    'og_title' => 'Creative Mark | Set up your company in Saudi Arabia, 100% foreign-owned',
+    'og_description' => 'From investment licence to bank account in 25 days, for SAR 15,000 with no hidden fees. Book your free consultation.',
+    'og_locale' => 'en_US',
+    'og_image' => 'img/og-en.jpg',
+
+    'privacy_page' => [
+        'title' => 'Privacy policy | Creative Mark',
+        'back' => 'Back to the home page',
+        'h1' => 'Privacy policy',
+        'updated' => 'Last updated',
+        'intro' => 'This policy explains how Creative Mark collects the details you enter in the “Book your consultation” form and how it uses them.',
+        'sections' => [
+            ['What we collect', 'Your name, mobile number and your answers to the form’s questions: registered company, other or subsidiary company, business activity and when you plan to start (the earlier form also asked for company name, email and city). With them we record technical details: where the visit came from (UTM ad links and click ID), device type, browser and IP address, to protect the form from fake requests.'],
+            ['How we use it', 'To contact you about your consultation request (by WhatsApp, phone or email), to follow up your request within our sales team, and to measure how our ad campaigns perform.'],
+            ['Booking notifications on the page', 'If you leave “Show my first name in the booking notifications” ticked, only your first name and the time of your booking may be shown to visitors of the page for about two days. Your family name, number and any other details are never shown. If you untick it, your name is not shown at all.'],
+            ['Advertising tools', 'The page may use measurement tools from Meta, TikTok, Snapchat and Google to measure visits and bookings. We do not send these tools your name, number or email as readable text.'],
+            ['Sharing and keeping', 'We do not sell your data. Your details reach only the Creative Mark team handling your request, and are kept on secured servers and in an internal follow-up sheet. We keep them for as long as we deal with you and as the law requires.'],
+        ],
+        'rights_h' => 'Your rights',
+        'rights' => 'You can ask to see, correct or delete your details by contacting us on WhatsApp:',
+    ],
+
     'toast_hide' => 'Hide notifications',
 
     'js' => [

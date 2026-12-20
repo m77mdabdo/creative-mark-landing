@@ -352,6 +352,16 @@ body.typing .toast{display:none}
   .foot-bar{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}   /* clear of the booking bar and WhatsApp above it */
 }
 @media(max-width:420px){.foot-in{grid-template-columns:1fr}.foot-bar{flex-direction:column}}
+/* ---------- privacy policy ---------- */
+.legal-hdr .hdr-in{gap:14px}
+.legal-hdr .back{margin-inline-end:auto;color:var(--gold);text-decoration:none;font-weight:600;font-size:15px}
+.legal-hdr .back:hover{text-decoration:underline}
+.legal{max-width:760px;margin:0 auto;padding:calc(var(--hdr) + 48px) max(6vw,18px) 72px}
+.legal h1{margin:0 0 6px;font-size:clamp(30px,3vw + 12px,44px);line-height:1.25}
+.legal h2{margin:34px 0 8px;font-size:21px;color:var(--gold2)}
+.legal p{margin:0 0 12px;color:var(--soft);line-height:1.85}
+.legal .muted{color:var(--mut);font-size:14px}
+.legal a{color:var(--gold)}
 /* ---------- language switch ---------- */
 .lang{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#e6e0d6;font:800 12.5px/1 Alexandria,system-ui,sans-serif;letter-spacing:.02em;text-decoration:none;transition:border-color .2s,color .2s}
 .lang:hover{border-color:var(--gold);color:var(--gold)}

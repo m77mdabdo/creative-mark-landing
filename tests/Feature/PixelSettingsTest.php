@@ -36,12 +36,12 @@ class PixelSettingsTest extends TestCase
 
     public function test_saved_ids_go_live_on_the_landing_page_at_once(): void
     {
-        $this->get('/')->assertDontSee("fbq('init'", false);   // cached copy before saving
+        $this->get('https://www.creativemark.test/')->assertDontSee("fbq('init'", false);   // cached copy before saving
         $this->actingAs($this->admin())->put('/admin/pixels', self::GOOD)->assertRedirect('/admin/pixels')
             ->assertSessionHas('ok')->assertHeader('X-LiteSpeed-Purge', '*');
         auth()->logout();
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('https://www.creativemark.test/')->assertOk()->getContent();
         $this->assertStringContainsString("fbq('init',\"123456789012345\")", $html);
         $this->assertStringContainsString("snaptr('init',\"0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d\")", $html);
         $this->assertStringContainsString('ttq.load("C1A2B3C4D5E6F7G8H9I0")', $html);
@@ -83,7 +83,7 @@ class PixelSettingsTest extends TestCase
         $this->actingAs($admin)->put('/admin/pixels', self::GOOD);
         $this->actingAs($admin)->put('/admin/pixels', ['meta' => ''] + self::GOOD)->assertSessionHasNoErrors();
         auth()->logout();
-        $html = $this->get('/')->getContent();
+        $html = $this->get('https://www.creativemark.test/')->getContent();
         $this->assertStringNotContainsString('fbq(', $html);
         $this->assertStringContainsString('ttq.load(', $html);
         $this->actingAs($admin)->get('/admin/pixels')->assertOk()->assertSee('مقفول')->assertSee('C1A2B3C4D5E6F7G8H9I0');
@@ -94,6 +94,6 @@ class PixelSettingsTest extends TestCase
         \Illuminate\Support\Facades\Schema::drop('settings');
         \Illuminate\Support\Facades\Cache::flush();
         config(['landing.pixels.meta' => '999999999999999']);
-        $this->get('/')->assertOk()->assertSee("fbq('init',\"999999999999999\")", false);
+        $this->get('https://www.creativemark.test/')->assertOk()->assertSee("fbq('init',\"999999999999999\")", false);
     }
 }

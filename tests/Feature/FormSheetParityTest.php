@@ -6,47 +6,45 @@ use App\Models\Lead;
 use Tests\TestCase;
 
 /**
- * Every question on the landing form must have its own column, word for word,
- * in the Excel export / Raw Log and in the Google Sheet "Sales Tracker".
+ * Every question on the booking form has its own column in the Excel export / Raw Log and in the Google Sheet
+ * "Sales Tracker", and each answer lands under its own question.
  */
 class FormSheetParityTest extends TestCase
 {
-    private function formQuestions(): array
+    /** form field id => the column it fills (the sheet keeps its existing titles) */
+    private const COLUMNS = [
+        'nm' => 'الاسم الكامل',
+        'ph' => 'رقم الجوال (واتساب)',
+        'hasCo' => 'هل لديك شركة مسجلة حالياً؟',
+        'sub' => 'هل لديك شركة ثانية مستحوذ عليها أو شركة تابعة؟',
+        'start' => 'ناوي تبدأ إمتى؟',
+        'act' => 'النشاط',
+    ];
+
+    private function formFields(): array
     {
         $html = $this->get('/')->assertOk()->getContent();
-        preg_match('/<form[^>]*id="bf".*?<\/form>/s', $html, $form);
-        $this->assertNotEmpty($form, 'lead form not found');
-        preg_match_all('/<label for="(\w+)"[^>]*>([^<]+)<\/label>/u', $form[0], $m, PREG_SET_ORDER);
+        preg_match('/<form[^>]*id="bk".*?<\/form>/s', $html, $form);
+        $this->assertNotEmpty($form, 'booking form not found');
+        preg_match_all('/<label for="(\w+)"/', $form[0], $labels);
+        preg_match_all('/<fieldset class="f" id="(\w+)"/', $form[0], $sets);
 
-        $questions = [];
-        foreach ($m as [, $for, $text]) {
-            if ($for !== 'site') { // honeypot, invisible to people
-                $questions[$for] = html_entity_decode(trim($text), ENT_QUOTES);
-            }
-        }
-
-        return $questions;
+        return array_values(array_diff(array_merge($labels[1], $sets[1]), ['site']));   // site: the hidden bot trap
     }
 
-    public function test_form_has_the_eight_questions(): void
+    public function test_form_has_the_six_questions(): void
     {
-        $this->assertSame(['nm', 'co', 'em', 'ph', 'hasCo', 'sub', 'city', 'act'], array_keys($this->formQuestions()));
+        $this->assertEqualsCanonicalizing(array_keys(self::COLUMNS), $this->formFields());
     }
 
-    public function test_every_form_question_is_a_column_in_the_excel_export_and_raw_log(): void
-    {
-        foreach ($this->formQuestions() as $q) {
-            $this->assertContains($q, Lead::SHEET_HEADERS, "missing column: $q");
-        }
-    }
-
-    public function test_every_form_question_is_a_column_in_the_google_sales_tracker(): void
+    public function test_every_question_is_a_column_in_the_excel_export_raw_log_and_sales_tracker(): void
     {
         $gs = file_get_contents(base_path('google-apps-script/Code.gs'));
         preg_match('/const FORM_QUESTIONS = \{(.*?)\};/s', $gs, $m);
         $this->assertNotEmpty($m, 'FORM_QUESTIONS missing in Code.gs');
-        foreach ($this->formQuestions() as $q) {
-            $this->assertStringContainsString("'$q'", $m[1], "missing Sales Tracker column: $q");
+        foreach ($this->formFields() as $field) {
+            $this->assertContains(self::COLUMNS[$field], Lead::SHEET_HEADERS, "missing column for $field");
+            $this->assertStringContainsString("'".self::COLUMNS[$field]."'", $m[1], "missing Sales Tracker column for $field");
         }
     }
 
@@ -54,21 +52,18 @@ class FormSheetParityTest extends TestCase
     {
         $lead = new Lead();
         $lead->forceFill([
-            'name' => 'سارة أحمد', 'company' => 'شركة تجربة', 'email' => 's@example.com', 'phone' => '+966551112233',
-            'has_company' => 'yes', 'has_subsidiary' => 'no', 'city' => 'jeddah', 'activity' => 'food',
+            'name' => 'سارة أحمد', 'phone' => '+966551112233', 'has_company' => 'yes', 'has_subsidiary' => 'no',
+            'start_when' => 'month', 'activity' => 'food', 'show_in_feed' => true,
             'code' => 'CM-TEST', 'lang' => 'ar', 'source' => 'direct', 'status' => 'new', 'is_duplicate' => false,
         ]);
         $lead->created_at = now();
         $row = array_combine(Lead::SHEET_HEADERS, $lead->toSheetRow());
-        $q = $this->formQuestions();
 
-        $this->assertSame('سارة أحمد', $row[$q['nm']]);
-        $this->assertSame('شركة تجربة', $row[$q['co']]);
-        $this->assertSame('s@example.com', $row[$q['em']]);
-        $this->assertSame('+966551112233', $row[$q['ph']]);
-        $this->assertSame('نعم', $row[$q['hasCo']]);
-        $this->assertSame('لا', $row[$q['sub']]);
-        $this->assertSame('جدة', $row[$q['city']]);
-        $this->assertSame('مطاعم وأغذية', $row[$q['act']]);
+        $this->assertSame('سارة أحمد', $row[self::COLUMNS['nm']]);
+        $this->assertSame('+966551112233', $row[self::COLUMNS['ph']]);
+        $this->assertSame('نعم', $row[self::COLUMNS['hasCo']]);
+        $this->assertSame('لا', $row[self::COLUMNS['sub']]);
+        $this->assertSame('خلال شهر', $row[self::COLUMNS['start']]);
+        $this->assertSame('مطاعم وأغذية', $row[self::COLUMNS['act']]);
     }
 }
