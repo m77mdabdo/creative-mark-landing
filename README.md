@@ -8,14 +8,14 @@ Every booking is saved in **MySQL first** (the visitor sees «تم حجز است
 
 | Part | Where |
 |---|---|
-| Landing page (AR/EN, RTL/LTR, video hero, form, journey, reviews, WhatsApp green buttons) | `resources/views/landing.blade.php`, `public/assets/landing.css`, `public/assets/landing.js` |
+| Landing page: Arabic at `/`, English (mirrored) at `/en` — photo chapters, figures, reviews, booking notifications, form, footer | `resources/views/v2/*`, `lang/{ar,en}/v2.php`, `config/landing_v2.php`, `public/assets/v2.css`, `v2.js`, `v2-form.js` |
 | Booking endpoint `POST /leads` | `LeadController`, `StoreLeadRequest`, `LeadService` |
 | Phone rules (05…, 5…, 00…, +…, Arabic-Indic digits) | `app/Support/PhoneNormalizer.php` (same rules in JS) |
 | Dashboard `/admin` — list, filter, status / rep / notes, reps round-robin | `app/Http/Controllers/Admin/*`, `resources/views/admin/*` |
 | Excel export (streaming, up to Excel's 1,048,575 rows) | `app/Support/XlsxWriter.php`, `LeadExporter`, `php artisan leads:export` |
 | Google Sheet sync | `app/Services/SheetSync.php`, `google-apps-script/Code.gs`, `docs/GOOGLE-SHEET.md` |
-| Ad pixels (Meta, TikTok, Snap, Google Ads) — Lead fires once, only after the server saved | `resources/views/partials/pixels.blade.php`, `trackLead()` in `landing.js` |
-| Privacy policy page | `/privacy` |
+| Ad pixels (Meta, TikTok, Snap, Google Ads) — Lead fires once, only after the server saved | `resources/views/partials/pixels.blade.php`, `track()` in `v2-form.js` (never loaded on localhost or the home network) |
+| Privacy policy page | `/privacy`, `/en/privacy` |
 
 ## Run it on the Mac (XAMPP)
 
@@ -35,7 +35,7 @@ Needs PHP 8.4+ (Homebrew) and Composer.
 | `LEADS_NOTIFY_EMAIL` | Email per new lead (optional) |
 | `LEADS_RATE_LIMIT_PER_IP`, `LEADS_RATE_LIMIT_GLOBAL` | Form limits per minute (10 / 600) |
 
-Page content that needs business sign-off (companies count, reviews) lives in `config/landing_content.php`.
+Page copy lives in `lang/ar/v2.php` and `lang/en/v2.php`; reviews and earlier clients for the notifications in `config/landing_v2.php`.
 
 ## Protection against lost / fake leads
 
@@ -67,12 +67,10 @@ See `docs/DEPLOY-HOSTINGER.md`.
 ## Before the ads go live (from the spec)
 
 - [ ] Real WhatsApp number in `LANDING_WA_NUMBER`
-- [ ] «+500» vs «+1000» — one number (`config/landing_content.php`)
 - [ ] «15,000 ريال … بدون رسوم مخفية» — does it include government fees?
 - [ ] «25 يوم» — guaranteed or average?
 - [ ] Exact licence wording («مرخصة من وزارة الاستثمار»)
-- [x] Hero video replaced with a 4K Pexels clip (free commercial licence, see public/img/CREDITS.md); swap in own footage later if wanted
-- [ ] Real client reviews with consent, then `reviews_are_samples => false`
+- [x] Real client reviews (20, from the earlier system) in `config/landing_v2.php`
 - [ ] Egyptian vs Modern Standard Arabic wording
 - [ ] Original logo file (currently drawn in code)
 - [ ] Social links, notification email, pixels, Google Sheet

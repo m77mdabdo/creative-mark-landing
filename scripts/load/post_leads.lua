@@ -18,11 +18,11 @@ request = function()
   counter = counter + 1
   local s = sessions[(counter % #sessions) + 1]
   local phone = string.format("+9665%08d", math.random(0, 99999999))
-  local body = '{"name":"Load Test","company":"LOADTEST","email":"load@example.com","phone":"' .. phone ..
-    '","hasCo":"no","sub":"yes","city":"riyadh","act":"tech","lang":"ar","source":"meta","fillMs":9000,"clientId":"' .. uuid() .. '","site":""}'
+  local body = '{"name":"Load Test","phone":"' .. phone ..
+    '","hasCo":"no","sub":"yes","start":"now","act":"tech","showName":false,"lang":"ar","source":"meta","fillMs":9000,"clientId":"' .. uuid() .. '","site":""}'
   return wrk.format("POST", "/leads", {
     ["Content-Type"] = "application/json", ["Accept"] = "application/json",
-    ["X-CSRF-TOKEN"] = s[2], ["Cookie"] = s[1], ["X-Requested-With"] = "XMLHttpRequest" }, body)
+    ["X-CSRF-TOKEN"] = s[2], ["Cookie"] = s[1], ["X-Requested-With"] = "XMLHttpRequest", ["X-Valve"] = os.getenv("VALVE") or "" }, body)
 end
 local codes = {}
 response = function(status) codes[status] = (codes[status] or 0) + 1 end
@@ -32,3 +32,4 @@ done = function(summary, latency, requests)
   io.write(string.format("p50=%.0fms p90=%.0fms p99=%.0fms max=%.0fms\n", latency:percentile(50)/1000, latency:percentile(90)/1000,
     latency:percentile(99)/1000, latency.max/1000))
 end
+-- per-thread status counts can't be merged in wrk; the lead table is the source of truth for what was saved

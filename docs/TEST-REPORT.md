@@ -94,3 +94,22 @@ or spread the ads over time.
 - MySQL itself (no driver in this build) — the same tests run on XAMPP with `run-tests.command`.
 - Hostinger's LiteSpeed cache (emulated with nginx using the same headers) — check `X-LiteSpeed-Cache: hit` after deploy.
 - Real Google push (web app not deployed by request), real pixels, in-app browsers on real phones.
+
+## Redesign launch test (20 Dec 2026)
+
+Same box (2 CPU cores), nginx + PHP 8.5 FastCGI (8 workers), SQLite in WAL mode with `DB_TRANSACTION_MODE=IMMEDIATE`
+(MySQL in production), sessions and cache in files. The redesigned form (name, phone, 2 yes/no, when they start, activity).
+
+| Test | Result |
+|---|---|
+| Page from the server's page cache (like LiteSpeed), 1,000 / 5,000 connections | **48,561 / 45,206 pages/s** (p99 38 / 176 ms); English 42,074/s |
+| Page through PHP (cache off) | 156 pages/s |
+| Bookings, server limit (valve off), 20 → 800 at the same time | **106–110 bookings/s ≈ 6,400/min**, p50 68–76 ms; 0 server errors; 0 duplicate codes or clientIds; reps even (±1) |
+| 1,000 press "book" in the same second (real page retry logic) | **1,000 / 1,000 saved**, 0 lost, 0 duplicates; median 8 s, last 19 s |
+| 3,000 in the same second | **3,000 / 3,000 saved**, 0 lost, 0 duplicates; median 35 s, last 85 s |
+| 5,000 in the same second | **5,000 / 5,000 saved**, 0 lost, 0 duplicates; median 65 s, last 122 s |
+| 10,000 in the same second | **10,000 / 10,000 saved**, 0 lost, 0 duplicates; median 134 s, last 265 s; 3,183 sent by the page's own queue (page left open), valve answered "busy" 1,017 times |
+
+Found and fixed during the test: none in the app. The first runs failed on SQLite only ("database is locked": SQLite's
+default DEFERRED transactions under many writers); `DB_TRANSACTION_MODE` now selects IMMEDIATE for SQLite load tests.
+MySQL (production) is not affected. Scripts: `scripts/load/burst.py`, `scripts/load/post_leads.lua`.

@@ -2,6 +2,7 @@
 token on first focus → POST (15 s timeout) → on 419 refresh and repost → on 'busy' wait Retry-After,
 otherwise back off 1,2,4,8,16 s × random 0.6–1.4 → after 6 tries the booking waits in the page queue,
 which retries every 30 s while the page is open. Same clientId on every retry.
+The payload is the redesigned form (name, phone, two yes/no answers, when they start, activity, notification choice).
 Usage: python3 burst.py http://127.0.0.1:8080 3000 [spread_seconds]"""
 import asyncio, aiohttp, random, sys, time, uuid, json, statistics
 
@@ -20,9 +21,9 @@ async def visitor(conn, k):
                 async with s.get(BASE + '/leads/token', timeout=aiohttp.ClientTimeout(total=15)) as r:
                     tok = (await r.json()).get('token', tok)
             except Exception: pass
-        payload = {'name': 'Burst Test', 'company': 'LOADTEST', 'email': 'burst@example.com',
-                   'phone': '+9665%08d' % random.randint(0, 99999999), 'hasCo': 'yes', 'sub': 'no', 'city': 'jeddah',
-                   'act': 'trade', 'lang': 'ar', 'source': 'meta', 'fillMs': 20000, 'clientId': str(uuid.uuid4()), 'site': ''}
+        payload = {'name': 'Burst Test', 'phone': '+9665%08d' % random.randint(0, 99999999), 'hasCo': 'yes', 'sub': 'no',
+                   'start': random.choice(['now', 'month', 'quarter', 'exploring']), 'act': 'trade', 'showName': False,
+                   'lang': 'ar', 'source': 'meta', 'fillMs': 20000, 'clientId': str(uuid.uuid4()), 'site': ''}
         async def post():
             async with s.post(BASE + '/leads', json=payload, timeout=aiohttp.ClientTimeout(total=15),
                               headers={'Accept': 'application/json', 'X-CSRF-TOKEN': tok}) as r:

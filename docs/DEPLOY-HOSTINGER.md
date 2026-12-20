@@ -68,10 +68,8 @@ php artisan migrate --force && php artisan optimize
 
 ## 8. Before a big ad campaign
 - **Page cache:** hPanel → LiteSpeed Cache must be on. `public/.htaccess` already has `CacheLookup on`, and the app marks only
-  `/` and `/privacy` as cacheable. Check: `curl -sI https://YOUR-DOMAIN/ | grep -i x-litespeed-cache` → `hit` on the 2nd request.
+  `/`, `/en`, `/privacy` and `/en/privacy` as cacheable. Check: `curl -sI https://YOUR-DOMAIN/ | grep -i x-litespeed-cache` → `hit` on the 2nd request.
   After changing texts or pixels: `php artisan cache:clear` and purge LiteSpeed cache in hPanel.
-- **Video on a CDN:** 100k visitors ≈ 540–640 GB of hero video. Put the domain behind a CDN (e.g. Cloudflare) or host the two
-  files in `public/video/` on a CDN and point `data-mobile` / `data-desktop` to them.
 - **Valve:** `LEADS_RATE_LIMIT_GLOBAL` (bookings per minute, default 3000). Set it near what the server saves per minute;
   above it visitors get "busy, retry in 5 s" and the page retries by itself. Then `php artisan config:cache`.
 - **Server size:** bookings cost ≈ 23 ms PHP CPU each (measured on 2 vCPU). More cores = more bookings per second.
@@ -91,4 +89,4 @@ SHEETS_WEBHOOK_URL=...           # copy both lines from the Mac .env
 SHEETS_WEBHOOK_SECRET=...
 META_PIXEL_ID= / SNAP_PIXEL_ID= / TIKTOK_PIXEL_ID= / GOOGLE_ADS_ID= / GOOGLE_ADS_LABEL=
 ```
-Reviews stay hidden until real ones are in `config/landing_content.php` with `reviews_are_samples => false`.
+Booking notifications show new bookings only from `LANDING_ACTIVITY_SINCE` (set it to the launch day, YYYY-MM-DD).
