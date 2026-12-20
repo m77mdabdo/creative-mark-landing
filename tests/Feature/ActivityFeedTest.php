@@ -35,7 +35,7 @@ class ActivityFeedTest extends TestCase
         $item = $res->json('items.0');
         $this->assertSame(['n', 'c', 's'], array_keys($item));
         $this->assertSame('محمد', $item['n']);
-        $this->assertSame('جدة', $item['c']);
+        $this->assertSame('jeddah', $item['c']);   // the page names it in its own language
         $this->assertStringNotContainsString('966', $res->getContent());
         $this->assertStringNotContainsString('example.com', $res->getContent());
         $this->assertStringNotContainsString('عبده', $res->getContent());

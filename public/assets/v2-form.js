@@ -13,6 +13,10 @@ const store = {
   set: (s, k, v) => { try { s.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 const LS = window.localStorage, SS = window.sessionStorage;
+let T = {};
+try { T = JSON.parse($('cm-i18n').textContent) || {}; } catch (e) {}
+const t = (k, v = {}) => String(T[k] || k).replace(/:(\w+)/g, (m, n) => (n in v ? v[n] : m));
+const LANG = CFG.lang === 'en' ? 'en' : 'ar';
 
 /* ---------- where the visitor came from (UTM + ad click ids), kept for the whole visit ---------- */
 const qs = new URLSearchParams(location.search);
@@ -120,12 +124,7 @@ document.addEventListener('click', e => {
 const startedAt = Date.now();
 const val = id => ($(id).value || '').trim();
 const picked = name => (form.querySelector(`input[name="${name}"]:checked`) || {}).value || '';
-const label = (name, v) => { const i = form.querySelector(`input[name="${name}"][value="${v}"]`); return i ? i.nextElementSibling.textContent : ''; };
-const MSG = {
-  nm: 'اكتب اسمك (حرفين على الأقل)',
-  ph: 'اكتب رقم جوال صحيح: سعودي يبدأ بـ 05، أو أي رقم بكود الدولة',
-  hasCo: 'اختار إجابة', sub: 'اختار إجابة', start: 'اختار إمتى ناوي تبدأ', act: 'اختار نوع نشاطك'
-};
+const MSG = {nm: t('err_nm'), ph: t('err_ph'), hasCo: t('err_pick'), sub: t('err_pick'), start: t('err_start'), act: t('err_act')};
 const setErr = (id, bad) => {
   const box = $(id), msg = $(id + '-e');
   box.setAttribute('aria-invalid', bad ? 'true' : 'false');
@@ -165,7 +164,7 @@ form.addEventListener('submit', async e => {
   e.preventDefault();
   if (sending) return;
   const bad = Object.keys(checks).map(id => setErr(id, checks[id]()));
-  if (bad.some(Boolean)) { er.textContent = 'في كام خانة محتاجة تكمّلها قبل الحجز'; focusFirstBad(); return; }
+  if (bad.some(Boolean)) { er.textContent = t('err_fields'); focusFirstBad(); return; }
 
   const payload = {
     clientId: uuid(),
@@ -173,15 +172,15 @@ form.addEventListener('submit', async e => {
     hasCo: picked('hasCo'), sub: picked('sub'), start: picked('start'), act: val('act'),
     showName: $('showName').checked,
     site: $('site').value, fillMs: Date.now() - startedAt,
-    lang: 'ar', source: source(), page: (attr.landing || location.href).slice(0, 500),
+    lang: LANG, source: source(), page: (attr.landing || location.href).slice(0, 500),
     device: matchMedia('(max-width: 820px)').matches ? 'mobile' : 'desktop', ua: navigator.userAgent.slice(0, 300),
     utm_source: attr.utm_source, utm_medium: attr.utm_medium, utm_campaign: attr.utm_campaign, utm_content: attr.utm_content, utm_term: attr.utm_term,
     clickId: attr.clickId, referrer: attr.referrer
   };
 
   sending = true; er.textContent = '';
-  busy('جاري الحجز…');
-  const slowT = setTimeout(() => busy('لحظة، بنأكد حجزك…'), 6000);   // in a rush the server can be slow: they should not leave
+  busy(t('sending'));
+  const slowT = setTimeout(() => busy(t('slow')), 6000);   // in a rush the server can be slow: they should not leave
   const r = await send(payload);
   clearTimeout(slowT);
   if (r.ok) { track(r.id); done(payload, r.id); return; }
@@ -189,35 +188,35 @@ form.addEventListener('submit', async e => {
   idle();
   if (r.error === 'invalid') {
     (r.fields || []).forEach(f => { if (checks[f]) setErr(f, true); });
-    er.textContent = 'راجع الخانات اللي باللون الأحمر';
+    er.textContent = t('err_check');
     focusFirstBad();
     return;
   }
-  if (r.error === 'too_fast') { er.textContent = 'استنى ثانيتين وجرب تاني'; return; }
+  if (r.error === 'too_fast') { er.textContent = t('err_fast'); return; }
   // no connection: the booking waits on this device and goes out by itself; WhatsApp is there right now
   queue(payload); pendingNow = payload;
-  er.innerHTML = 'النت فيه مشكلة دلوقتي. حجزك محفوظ وهيتبعت لوحده أول ما النت يرجع، أو كلمنا على واتساب على طول: ';
+  er.textContent = t('err_net');
   const a = document.createElement('a');
-  a.href = wa('السلام عليكم، أنا ' + payload.name + '، عاوز أحجز استشارة لتأسيس شركة في السعودية.');
-  a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'افتح واتساب';
+  a.href = wa(t('wa_hello', {name: payload.name}));
+  a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('open_wa');
   er.appendChild(a);
 });
 
 function done(p, id) {
   const first = p.name.split(/\s+/)[0];
-  const actName = ($('act').querySelector(`option[value="${p.act}"]`) || {}).textContent || '';
-  const startName = label('start', p.start);
-  const msg = `السلام عليكم، أنا ${p.name}. حجزت استشارة لتأسيس شركة في السعودية (النشاط: ${actName}، ناوي أبدأ: ${startName}). رقم الطلب: ${id}`;
+  const actName = (T.activities || {})[p.act] || '';
+  const startName = (T.starts || {})[p.start] || '';
+  const msg = t('done_msg', {name: p.name, act: actName, start: startName, id});
   form.hidden = true;
   const box = $('doneBox');
   box.hidden = false;
   box.innerHTML = `<div class="done">
     <span class="done-ck"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-    <h3 tabindex="-1" id="doneT">تم حجز استشارتك يا ${esc(first)}</h3>
-    <p>مستشارك هيتواصل معاك على واتساب على الرقم <b dir="ltr">${esc(p.phone)}</b></p>
-    <dl class="recap"><div><dt>رقم الطلب</dt><dd dir="ltr">${esc(id)}</dd></div><div><dt>النشاط</dt><dd>${esc(actName)}</dd></div><div><dt>ناوي تبدأ</dt><dd>${esc(startName)}</dd></div></dl>
-    <a class="send wa" href="${esc(wa(msg))}" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.9 15.7c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.6 5.6 5 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>كلّم مستشارك على واتساب</a>
-    <p class="fine">لو حابب تبدأ أسرع، ابعت الرسالة دي وهو هيكمّل معاك من عندها.</p>
+    <h3 tabindex="-1" id="doneT">${esc(t('done_h', {name: first}))}</h3>
+    <p>${esc(t('done_p'))} <b dir="ltr">${esc(p.phone)}</b></p>
+    <dl class="recap"><div><dt>${esc(t('r_id'))}</dt><dd dir="ltr">${esc(id)}</dd></div><div><dt>${esc(t('r_act'))}</dt><dd>${esc(actName)}</dd></div><div><dt>${esc(t('r_start'))}</dt><dd>${esc(startName)}</dd></div></dl>
+    <a class="send wa" href="${esc(wa(msg))}" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.9 15.7c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.6 5.6 5 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>${esc(t('done_wa'))}</a>
+    <p class="fine">${esc(t('done_fine'))}</p>
   </div>`;
   $('doneT').focus({preventScroll: true});
   box.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});

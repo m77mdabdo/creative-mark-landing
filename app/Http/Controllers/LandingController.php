@@ -45,22 +45,37 @@ class LandingController extends Controller
     }
 
     /** The redesign in progress: only where LANDING_V2_PREVIEW is set, never cached, never indexed. */
-    public function preview(): Response
+    public function preview(string $lang = 'ar'): Response
     {
         abort_unless(config('landing.v2_preview'), 404);
+        app()->setLocale($lang);
+        $en = $lang === 'en';
 
         return response(view('v2.page', [
+            'lang' => $lang,
             'pixels' => false,   // the preview never reports visits or bookings to the ad platforms
             'formConfig' => [
                 'endpoint' => route('leads.store', absolute: false),
                 'tokenUrl' => route('leads.token', absolute: false),
                 'wa' => config('landing.wa_number'),
                 'adsLabel' => null,
+                'lang' => $lang,
             ],
-            'reviews' => config('landing_v2.reviews'),
-            'pastBookings' => config('landing_v2.past_bookings'),
-            'waLink' => 'https://wa.me/'.config('landing.wa_number').'?text='.rawurlencode('السلام عليكم، عاوز أحجز استشارة لتأسيس شركة في السعودية.'),
+            'i18n' => __('v2.js') + [   // the words the page's scripts write
+                'cities' => $en ? ['riyadh' => 'Riyadh', 'jeddah' => 'Jeddah', 'east' => 'Dammam & Khobar'] : ['riyadh' => 'الرياض', 'jeddah' => 'جدة', 'east' => 'الدمام والخبر'],
+                'activities' => __('v2.activities'),
+                'starts' => __('v2.starts'),
+            ],
+            'otherUrl' => $en ? route('landing.v2', absolute: false) : route('landing.v2.en', absolute: false),
+            'reviews' => config($en ? 'landing_v2.reviews_en' : 'landing_v2.reviews'),
+            'pastBookings' => config($en ? 'landing_v2.past_bookings_en' : 'landing_v2.past_bookings'),
+            'waLink' => 'https://wa.me/'.config('landing.wa_number').'?text='.rawurlencode(__('v2.wa_text')),
         ])->render())->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function previewEn(): Response
+    {
+        return $this->preview('en');
     }
 
     /**
@@ -76,7 +91,7 @@ class LandingController extends Controller
             if (! $from) {
                 return [];
             }
-            $cities = ['riyadh' => 'الرياض', 'jeddah' => 'جدة', 'east' => 'الدمام والخبر'];
+            $cities = ['riyadh', 'jeddah', 'east'];   // the page names the city in its own language
 
             return Lead::query()
                 ->where('is_duplicate', false)
@@ -87,7 +102,7 @@ class LandingController extends Controller
                     $first = mb_substr((string) preg_split('/\s+/u', trim($l->name))[0], 0, 20);
 
                     return preg_match('/^[\p{Arabic}\p{Latin}]{2,20}$/u', $first)
-                        ? ['n' => $first, 'c' => $cities[$l->city] ?? null, 't' => $l->created_at->getTimestamp()]
+                        ? ['n' => $first, 'c' => in_array($l->city, $cities, true) ? $l->city : null, 't' => $l->created_at->getTimestamp()]
                         : null;
                 })->filter()->values()->all();
         });

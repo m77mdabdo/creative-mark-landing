@@ -229,7 +229,7 @@ img{display:block;max-width:100%}
 }
 
 /* ---------- booking notifications ---------- */
-.toast{position:fixed;z-index:31;top:calc(env(safe-area-inset-top,0px) + var(--hdr) + 12px);left:50%;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);background:rgba(255,255,255,.97);color:#111;border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(226,181,91,.55);transform:translate(-50%,-160%);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.25,1.15),opacity .4s;will-change:transform}
+.toast{position:fixed;z-index:31;top:calc(env(safe-area-inset-top,0px) + var(--hdr) + 12px);left:50%;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);background:rgba(255,255,255,.97);color:#111;border-radius:999px;padding-block:8px;padding-inline:8px 16px;box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(226,181,91,.55);transform:translate(-50%,-160%);opacity:0;transition:transform .6s cubic-bezier(.2,.9,.25,1.15),opacity .4s;will-change:transform}
 .toast:not(.on){pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .toast .ck{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center}
@@ -329,6 +329,36 @@ img{display:block;max-width:100%}
 /* phones: while the visitor types, nothing floats over the form */
 body.typing .dock,body.typing .wa-fab{opacity:0;transform:translateY(140%);pointer-events:none}
 body.typing .toast{display:none}
+/* ---------- language switch ---------- */
+.lang{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#e6e0d6;font:800 12.5px/1 Alexandria,system-ui,sans-serif;letter-spacing:.02em;text-decoration:none;transition:border-color .2s,color .2s}
+.lang:hover{border-color:var(--gold);color:var(--gold)}
+.rev-note{margin:0;text-align:center;color:var(--mut);font-size:12.5px}
+
+/* ---------- English: the same composition as the Arabic page (photo on the left, copy on the right, header the same way
+   round), with the text itself running left to right. The layout boxes keep right-to-left order; the text inside is LTR. ---------- */
+[dir=ltr] body,[dir=ltr] .f input:not([type=radio]),[dir=ltr] .sel select{font-family:Inter,system-ui,sans-serif}
+[dir=ltr] body{line-height:1.6}
+[dir=ltr] .hdr-in,[dir=ltr] .chap,[dir=ltr] .book-in{direction:rtl}
+[dir=ltr] .hdr-cta,[dir=ltr] .lang,[dir=ltr] .tx,[dir=ltr] .book-copy,[dir=ltr] .card{direction:ltr}
+[dir=ltr] .sec h1,[dir=ltr] .sec h2,[dir=ltr] .book h2{line-height:1.18;letter-spacing:-.01em}
+[dir=ltr] .progress{transform-origin:left}
+[dir=ltr] .hdr-cta{margin-right:0;margin-left:auto}   /* the gap sits on the same side as in Arabic */
+[dir=ltr] .sec h1 br{display:none}
+[dir=ltr] .sec h1{text-wrap:balance}
+[dir=ltr] .rev figcaption b{white-space:normal;line-height:1.25;font-size:14px}
+@media(max-width:520px){[dir=ltr] .card h3{font-size:21px}}
+[dir=ltr] .rev blockquote{font-size:14px;line-height:1.55}   /* English runs about a fifth longer than the Arabic */
+[dir=ltr] .go svg{transform:scaleX(-1)}
+[dir=ltr] .go:hover svg,[dir=ltr] .go:focus-visible svg{transform:translateX(5px) scaleX(-1)}
+[dir=ltr] .revs.marquee .rev{direction:ltr}
+[dir=ltr] .sel svg{left:auto;right:14px}
+[dir=ltr] #ph,[dir=ltr] #ph:not(:placeholder-shown){text-align:left}
+/* phones: English buttons start on the left, so WhatsApp sits on the right, above the booking bar, clear of them */
+@media(max-width:820px){[dir=ltr] .wa-fab{left:auto;right:max(14px,env(safe-area-inset-right,0px))}[dir=ltr] .sec .go{max-width:calc(100% - 64px)}}
+@media(max-width:370px){[dir=ltr] .sec .go{font-size:15px;padding:0 18px;gap:8px}}
+[dir=ltr] .stat dt{white-space:nowrap}
+@media(max-width:820px){[dir=ltr] .stat dt{font-size:12.5px}}
+[dir=ltr] .opt span,[dir=ltr] .f>label,[dir=ltr] .f legend{letter-spacing:0}
 /* short portrait phones (iPhone SE class): keep the "25 days" chapter inside the screen above the booking bar */
 @media(max-width:520px) and (max-height:700px) and (orientation:portrait){
   .sec h1,.sec h2{font-size:24px}

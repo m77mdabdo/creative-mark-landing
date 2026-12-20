@@ -3,6 +3,10 @@
 (() => {
   const $ = id => document.getElementById(id);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the page's words for what the scripts write (Arabic or English, from the page itself)
+  let T = {};
+  try { T = JSON.parse($('cm-i18n').textContent) || {}; } catch (e) {}
+  const t = (k, v = {}) => String(T[k] || k).replace(/:(\w+)/g, (m, n) => (n in v ? v[n] : m));
   document.documentElement.classList.add('js');
 
   /* menu */
@@ -115,7 +119,7 @@
       cards.forEach((c, i) => c.classList.toggle('on', Math.floor(i / per) === page));
       [...dots.children].forEach((d, i) => { d.classList.toggle('on', i === page); d.setAttribute('aria-current', i === page ? 'true' : 'false'); });
     };
-    dots.innerHTML = Array.from({length: pages}, (_, i) => `<button type="button" aria-label="آراء ${i * per + 1} إلى ${Math.min(cards.length, (i + 1) * per)}"></button>`).join('');
+    dots.innerHTML = Array.from({length: pages}, (_, i) => `<button type="button" aria-label="${t('dots', {a: i * per + 1, b: Math.min(cards.length, (i + 1) * per)})}"></button>`).join('');
     dots.addEventListener('click', e => {   // a dot shows its four reviews and restarts the 10 s count
       const b = e.target.closest('button'); if (!b) return;
       showPage([...dots.children].indexOf(b)); run();
@@ -177,9 +181,9 @@
     try { off = sessionStorage.getItem('cm-toast-off') === '1'; } catch (e) {}
     const ago = s => {
       const m = Math.floor(s / 60), h = Math.floor(m / 60);
-      if (m < 1) return 'الآن';
-      if (m < 60) return m === 1 ? 'منذ دقيقة' : m === 2 ? 'منذ دقيقتين' : 'منذ ' + m + (m <= 10 ? ' دقائق' : ' دقيقة');
-      return h === 1 ? 'منذ ساعة' : h === 2 ? 'منذ ساعتين' : 'منذ ' + h + (h <= 10 ? ' ساعات' : ' ساعة');
+      if (m < 1) return t('now');
+      if (m < 60) return m === 1 ? t('min1') : m === 2 ? t('min2') : t(m <= 10 ? 'mins_few' : 'mins_many', {n: m});
+      return h === 1 ? t('hour1') : h === 2 ? t('hour2') : t(h <= 10 ? 'hours_few' : 'hours_many', {n: h});
     };
     const load = () => {
       const url = document.body.dataset.activity;
@@ -192,7 +196,8 @@
     };
     const next = () => {
       const f = fresh.find(i => !shown.has(i.n + i.at));
-      if (f) { shown.add(f.n + f.at); return {name: f.n, did: 'حجز استشارة تأسيس شركة', meta: (f.c ? f.c + ' · ' : '') + ago((Date.now() - f.at) / 1000)}; }
+      if (f) { shown.add(f.n + f.at); const city = f.c && T.cities ? T.cities[f.c] : '';
+        return {name: f.n, did: t('booked'), meta: (city ? city + ' · ' : '') + ago((Date.now() - f.at) / 1000)}; }
       if (!past.length) return null;
       const b = past[p++ % past.length];
       return {name: b.name, did: b.did, meta: b.city};

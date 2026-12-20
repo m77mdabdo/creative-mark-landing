@@ -42,4 +42,30 @@ class RedesignPreviewTest extends TestCase
             ->assertDontSee('fbevents.js', false);   // the preview never reports to the ad platforms   // earlier clients carry no made-up time
         $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
     }
+
+    public function test_english_preview_matches_the_arabic_page(): void
+    {
+        config(['landing.v2_preview' => true]);
+        $res = $this->get('/v2/en')->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('<html lang="en" dir="ltr">', false)
+            ->assertSee('Want to settle in Saudi Arabia', false)
+            ->assertSee('class="go rv" href="#s7"', false)
+            ->assertSee('data-count="25"', false)
+            ->assertSee('data-count="15000"', false)
+            ->assertSee('data-count="500"', false)
+            ->assertSee('When do you plan to start?', false)
+            ->assertSee('Mohammed Al-Otaibi', false)
+            ->assertSee('translated from Arabic', false)
+            ->assertSee('"lang":"en"', false)
+            ->assertSee('href="/v2"', false)               // switch back to Arabic
+            ->assertDontSee('fbevents.js', false);
+        // every section, field and choice of the Arabic page is on the English page too
+        $ar = $this->get('/v2')->getContent();
+        foreach (['id="s1"', 'id="s2"', 'id="s3"', 'id="s4"', 'id="s5"', 'id="s6"', 'id="s7"', 'name="hasCo"', 'name="sub"', 'name="start"', 'id="act"', 'id="showName"', 'id="site"'] as $needle) {
+            $this->assertSame(substr_count($ar, $needle), substr_count($res->getContent(), $needle), $needle);
+        }
+        $this->assertSame(substr_count($ar, 'class="rev"'), substr_count($res->getContent(), 'class="rev"'));
+        $this->assertSame(substr_count($ar, '<option value="'), substr_count($res->getContent(), '<option value="'));
+    }
 }
