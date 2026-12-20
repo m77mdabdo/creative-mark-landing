@@ -17,7 +17,9 @@ final class LeadScore
         $s = self::BASE;
         $s += $l->has_company === 'yes' ? 25 : 0;            // already runs a registered company
         $s += $l->has_subsidiary === 'yes' ? 15 : 0;         // owns / partner in another company
-        $s += $l->city === 'undecided' ? 5 : 15;             // knows where to start
+        $s += $l->start_when                                   // redesigned form: how soon they want to start
+            ? ['now' => 15, 'month' => 12, 'quarter' => 8][$l->start_when] ?? 3
+            : ($l->city === 'undecided' ? 5 : 15);             // earlier form: knows where to start
         $s += $l->activity === 'other' ? 5 : 10;             // clear activity
         $s += str_starts_with((string) $l->phone, '+966') ? 15 : 5; // Saudi number
 

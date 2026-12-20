@@ -18,7 +18,11 @@ $stateless = [
     \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
 ];
 Route::get('/', [LandingController::class, 'show'])->withoutMiddleware($stateless)->name('landing');
+Route::get('/en', [LandingController::class, 'showEn'])->withoutMiddleware($stateless)->name('landing.en');
+Route::get('/v2/{lang?}', [LandingController::class, 'legacyPreview'])->whereIn('lang', ['en'])->withoutMiddleware($stateless);
+Route::get('/activity', [LandingController::class, 'activity'])->withoutMiddleware($stateless)->middleware('throttle:60,1')->name('landing.activity');
 Route::get('/privacy', [LandingController::class, 'privacy'])->withoutMiddleware($stateless)->name('privacy');
+Route::get('/en/privacy', [LandingController::class, 'privacyEn'])->withoutMiddleware($stateless)->name('privacy.en');
 Route::get('/robots.txt', [LandingController::class, 'robots'])->withoutMiddleware($stateless);
 Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->withoutMiddleware($stateless);
 Route::post('/leads', [LeadController::class, 'store'])->middleware('throttle:leads')->name('leads.store');

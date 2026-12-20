@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Response;
+use App\Models\Lead;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
@@ -20,27 +21,95 @@ class LandingController extends Controller
             ->header('X-LiteSpeed-Cache-Control', 'public,max-age=300');
     }
 
+    /** The page in Arabic, at / */
     public function show(): Response
     {
-        return $this->cached('landing', fn () => $this->landingView());
+        app()->setLocale('ar');
+
+        return $this->cached('landing', fn () => $this->page('ar'));
     }
 
-    private function landingView(): \Illuminate\Contracts\View\View
+    /** The same page in English, at /en */
+    public function showEn(): Response
     {
-        $wa = config('landing.wa_number');
+        app()->setLocale('en');
 
-        return view('landing', [
-            'waLink' => 'https://wa.me/'.$wa.'?text='.rawurlencode('السلام عليكم، عاوز أحجز استشارة لتأسيس شركة في السعودية.'),
-            'clientConfig' => [
+        return $this->cached('landing', fn () => $this->page('en'));
+    }
+
+    /** The address the redesign was previewed at, kept so old links still land on the page. */
+    public function legacyPreview(?string $lang = null): \Illuminate\Http\RedirectResponse
+    {
+        return redirect($lang === 'en' ? '/en' : '/', 301);
+    }
+
+    /** localhost, this computer, or an address on the home / office network */
+    public static function isLocalHost(string $host): bool
+    {
+        return in_array($host, ['localhost', '127.0.0.1', '::1'], true) || str_ends_with($host, '.local')
+            || (bool) preg_match('/^(10|127)\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\./', $host);
+    }
+
+    private function page(string $lang): \Illuminate\Contracts\View\View
+    {
+        $en = $lang === 'en';
+        $px = Setting::pixels();
+
+        return view('v2.page', [
+            'lang' => $lang,
+            'pixels' => ! self::isLocalHost(request()->getHost()),   // tests on a computer or phone at home never reach the ad accounts
+            'formConfig' => [
                 'endpoint' => route('leads.store', absolute: false),  // same-origin whatever host served the page
                 'tokenUrl' => route('leads.token', absolute: false),
-                'wa' => $wa,
-                'addressEn' => config('landing.address.en'),
-                'reviews' => config('landing_content.reviews'),
-                'adsLabel' => ($px = Setting::pixels())['google_ads'] && $px['google_ads_label']
-                    ? $px['google_ads'].'/'.$px['google_ads_label'] : null,
+                'wa' => config('landing.wa_number'),
+                'adsLabel' => $px['google_ads'] && $px['google_ads_label'] ? $px['google_ads'].'/'.$px['google_ads_label'] : null,
+                'lang' => $lang,
             ],
+            'i18n' => __('v2.js') + [   // the words the page's scripts write
+                'cities' => $en ? ['riyadh' => 'Riyadh', 'jeddah' => 'Jeddah', 'east' => 'Dammam & Khobar'] : ['riyadh' => 'الرياض', 'jeddah' => 'جدة', 'east' => 'الدمام والخبر'],
+                'activities' => __('v2.activities'),
+                'starts' => __('v2.starts'),
+            ],
+            'otherUrl' => $en ? route('landing', absolute: false) : route('landing.en', absolute: false),
+            'reviews' => config($en ? 'landing_v2.reviews_en' : 'landing_v2.reviews'),
+            'pastBookings' => config($en ? 'landing_v2.past_bookings_en' : 'landing_v2.past_bookings'),
+            'waLink' => 'https://wa.me/'.config('landing.wa_number').'?text='.rawurlencode(__('v2.wa_text')),
         ]);
+    }
+
+    /**
+     * Recent bookings for the notifications: first name, city and age in seconds, nothing else.
+     * Only bookings that agreed to it, since landing.activity_since, from the last two days, duplicates left out.
+     */
+    public function activity(): \Illuminate\Http\JsonResponse
+    {
+        $items = Cache::remember('activity:v'.Cache::get('page-version', 0), 30, function () {
+            $since = config('landing.activity_since');
+            $from = is_string($since) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $since)
+                ? \Carbon\Carbon::createFromFormat('!Y-m-d', $since, 'Asia/Riyadh') : null;
+            if (! $from) {
+                return [];
+            }
+            $cities = ['riyadh', 'jeddah', 'east'];   // the page names the city in its own language
+
+            return Lead::query()
+                ->where('is_duplicate', false)
+                ->where('show_in_feed', true)   // only visitors who left "show my first name" ticked
+                ->where('created_at', '>=', max($from, now()->subDays(2)))
+                ->latest()->limit(8)->get(['name', 'city', 'created_at'])
+                ->map(function (Lead $l) use ($cities) {
+                    $first = mb_substr((string) preg_split('/\s+/u', trim($l->name))[0], 0, 20);
+
+                    return preg_match('/^[\p{Arabic}\p{Latin}]{2,20}$/u', $first)
+                        ? ['n' => $first, 'c' => in_array($l->city, $cities, true) ? $l->city : null, 't' => $l->created_at->getTimestamp()]
+                        : null;
+                })->filter()->values()->all();
+        });
+        $now = time();
+
+        return response()->json(['items' => array_map(fn ($i) => ['n' => $i['n'], 'c' => $i['c'], 's' => max(0, $now - $i['t'])], $items)])
+            ->header('Cache-Control', 'public, max-age=30')
+            ->header('X-Robots-Tag', 'noindex');
     }
 
     /** While LANDING_NOINDEX is on, search engines are asked to stay out; on the live site they get the sitemap. */
@@ -55,7 +124,7 @@ class LandingController extends Controller
 
     public function sitemap(): Response
     {
-        $urls = collect(['/', '/privacy'])->map(fn ($p) => '<url><loc>'.e(url($p)).'</loc></url>')->implode('');
+        $urls = collect(['/', '/en', '/privacy', '/en/privacy'])->map(fn ($p) => '<url><loc>'.e(url($p)).'</loc></url>')->implode('');
 
         return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>')
             ->header('Content-Type', 'application/xml; charset=UTF-8')->header('Cache-Control', 'public, max-age=3600');
@@ -63,6 +132,15 @@ class LandingController extends Controller
 
     public function privacy(): Response
     {
-        return $this->cached('privacy', fn () => view('privacy'));
+        app()->setLocale('ar');
+
+        return $this->cached('privacy', fn () => view('v2.privacy', ['lang' => 'ar', 'otherUrl' => route('privacy.en', absolute: false)]));
+    }
+
+    public function privacyEn(): Response
+    {
+        app()->setLocale('en');
+
+        return $this->cached('privacy', fn () => view('v2.privacy', ['lang' => 'en', 'otherUrl' => route('privacy', absolute: false)]));
     }
 }

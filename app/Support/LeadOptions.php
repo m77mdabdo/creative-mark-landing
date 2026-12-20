@@ -28,6 +28,14 @@ final class LeadOptions
         'other' => 'نشاط آخر',
     ];
 
+    /** "ناوي تبدأ إمتى؟" on the redesigned form. */
+    public const STARTS = [
+        'now' => 'فوراً',
+        'month' => 'خلال شهر',
+        'quarter' => 'خلال 3 شهور',
+        'exploring' => 'لسه بستكشف',
+    ];
+
     public const SOURCES = ['meta', 'snap', 'tiktok', 'google', 'direct', 'other'];
 
     public const STATUSES = [

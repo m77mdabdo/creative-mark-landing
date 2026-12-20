@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 class StoreLeadRequest extends FormRequest
 {
     /** Map server field names back to the input ids on the page. */
-    private const FIELD_IDS = ['name' => 'nm', 'company' => 'co', 'email' => 'em', 'phone' => 'ph'];
+    private const FIELD_IDS = ['name' => 'nm', 'company' => 'co', 'email' => 'em', 'phone' => 'ph'];   // the redesigned form uses the same ids
 
     public function authorize(): bool
     {
@@ -25,8 +25,8 @@ class StoreLeadRequest extends FormRequest
 
         $this->merge([
             'name' => $trim($this->input('name')),
-            'company' => $trim($this->input('company')),
-            'email' => $trim($this->input('email')),
+            'company' => $trim($this->input('company')) ?: null,
+            'email' => $trim($this->input('email')) ?: null,
             'phone' => PhoneNormalizer::normalize(is_string($this->input('phone')) ? $this->input('phone') : null),
             'source' => in_array($this->input('source'), LeadOptions::SOURCES, true) ? $this->input('source') : 'other',
         ]);
@@ -38,13 +38,16 @@ class StoreLeadRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:80'],
-            'company' => ['required', 'string', 'min:2', 'max:100'],
-            'email' => ['required', 'string', 'max:120', 'email:rfc'],
+            // The redesigned form sends "start" and no company, email or city; the earlier form sends those three.
+            'company' => ['required_without:start', 'nullable', 'string', 'min:2', 'max:100'],
+            'email' => ['required_without:start', 'nullable', 'string', 'max:120', 'email:rfc'],
             'phone' => ['required', 'string', 'regex:/^\+\d{8,15}$/'],
             'hasCo' => ['required', Rule::in(array_keys(LeadOptions::YES_NO))],
             'sub' => ['required', Rule::in(array_keys(LeadOptions::YES_NO))],
-            'city' => ['required', Rule::in(array_keys(LeadOptions::CITIES))],
+            'city' => ['required_without:start', 'nullable', Rule::in(array_keys(LeadOptions::CITIES))],
             'act' => ['required', Rule::in(array_keys(LeadOptions::ACTIVITIES))],
+            'start' => ['required_without:company', 'nullable', Rule::in(array_keys(LeadOptions::STARTS))],
+            'showName' => ['nullable', 'boolean'],
 
             'clientId' => ['nullable', 'uuid'],
             'site' => ['nullable', 'string', 'max:200'],

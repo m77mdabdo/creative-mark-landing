@@ -19,6 +19,7 @@ class Lead extends Model
     {
         return [
             'is_duplicate' => 'boolean',
+            'show_in_feed' => 'boolean',
             'sheet_synced_at' => 'datetime',
         ];
     }
@@ -92,8 +93,9 @@ class Lead extends Model
             'company' => $this->company,
             'registered' => LeadOptions::label(LeadOptions::YES_NO, $this->has_company),
             'subsidiary' => LeadOptions::label(LeadOptions::YES_NO, $this->has_subsidiary),
-            'city' => LeadOptions::label(LeadOptions::CITIES, $this->city),
+            'city' => $this->city ? LeadOptions::label(LeadOptions::CITIES, $this->city) : '',
             'activity' => LeadOptions::label(LeadOptions::ACTIVITIES, $this->activity),
+            'start' => $this->start_when ? LeadOptions::label(LeadOptions::STARTS, $this->start_when) : '',
             'score' => $score,
             'quality' => \App\Support\LeadScore::tier($score),
             'source' => $this->source,
@@ -111,12 +113,12 @@ class Lead extends Model
             $this->created_at->timezone('Asia/Riyadh')->format('Y-m-d H:i:s'),
             $this->code,
             $this->name,
-            $this->company,
-            $this->email,
+            (string) $this->company,
+            (string) $this->email,
             $this->phone,
             LeadOptions::label(LeadOptions::YES_NO, $this->has_company),
             LeadOptions::label(LeadOptions::YES_NO, $this->has_subsidiary),
-            LeadOptions::label(LeadOptions::CITIES, $this->city),
+            $this->city ? LeadOptions::label(LeadOptions::CITIES, $this->city) : '',
             LeadOptions::label(LeadOptions::ACTIVITIES, $this->activity),
             $this->lang,
             $this->source,
@@ -134,11 +136,13 @@ class Lead extends Model
             LeadOptions::label(LeadOptions::STATUSES, $this->status),
             (string) $this->notes,
             (string) $this->user_agent,
+            $this->start_when ? LeadOptions::label(LeadOptions::STARTS, $this->start_when) : '',   // new columns go last, so older rows stay aligned
+            $this->show_in_feed ? 'نعم' : 'لا',
         ];
     }
 
     public const SHEET_HEADERS = ['التاريخ', 'رقم الطلب', 'الاسم الكامل', 'اسم شركتك', 'البريد الإلكتروني', 'رقم الجوال (واتساب)',
         'هل لديك شركة مسجلة حالياً؟', 'هل لديك شركة ثانية مستحوذ عليها أو شركة تابعة؟', 'ناوي تبدأ فين؟', 'النشاط',
         'لغة الصفحة', 'المصدر', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'Click ID', 'رابط الصفحة', 'Referrer',
-        'الجهاز', 'مكرر؟', 'المسؤول', 'الحالة', 'ملاحظات', 'User agent'];
+        'الجهاز', 'مكرر؟', 'المسؤول', 'الحالة', 'ملاحظات', 'User agent', 'ناوي تبدأ إمتى؟', 'يظهر اسمه في الإشعارات؟'];
 }
