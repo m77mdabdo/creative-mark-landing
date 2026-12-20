@@ -75,6 +75,17 @@ return [
         'food' => 'Restaurants & food', 'construction' => 'Contracting & real estate', 'edu_health' => 'Education & health', 'other' => 'Other',
     ],
 
+    'footer_tag' => 'We set up your company in Saudi Arabia with 100% foreign ownership, and stay with you after it opens.',
+    'footer_links' => 'Links',
+    'footer_contact' => 'Contact us',
+    'footer_site' => 'Our website',
+    'footer_profile' => 'Company profile (PDF)',
+    'footer_wa' => 'WhatsApp',
+    'footer_call' => 'Call',
+    'footer_social' => 'Follow us',
+    'footer_city' => 'Riyadh, Saudi Arabia',
+    'footer_rights' => 'All rights reserved',
+
     'toast_hide' => 'Hide notifications',
 
     'js' => [

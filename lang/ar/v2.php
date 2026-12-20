@@ -75,6 +75,17 @@ return [
         'food' => 'مطاعم وأغذية', 'construction' => 'مقاولات وعقارات', 'edu_health' => 'تعليم وصحة', 'other' => 'نشاط آخر',
     ],
 
+    'footer_tag' => 'نأسس شركتك في السعودية بملكية أجنبية 100%، ونفضل معاك بعد التأسيس.',
+    'footer_links' => 'روابط',
+    'footer_contact' => 'تواصل معانا',
+    'footer_site' => 'موقعنا الرسمي',
+    'footer_profile' => 'ملف الشركة (PDF)',
+    'footer_wa' => 'واتساب',
+    'footer_call' => 'اتصال',
+    'footer_social' => 'حساباتنا',
+    'footer_city' => 'الرياض، المملكة العربية السعودية',
+    'footer_rights' => 'كل الحقوق محفوظة',
+
     'toast_hide' => 'إخفاء الإشعارات',
 
     // read by the page's scripts

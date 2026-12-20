@@ -26,6 +26,9 @@ class RedesignPreviewTest extends TestCase
             ->assertSee('https://wa.me/', false)
             ->assertSee('data-count="15000"', false)
             ->assertSee('سنة كاملة مجاناً', false)
+            ->assertSee('class="foot"', false)
+            ->assertSee('https://www.instagram.com/creative_mark.co', false)
+            ->assertSee('https://www.creativemaark.com/ar', false)
             ->assertSee('ليه أكثر من 500 مستثمر', false)
             ->assertSee('data-count="500"', false)
             ->assertSee('شركة سعودية موثقة من وزارة الاستثمار', false)
@@ -61,6 +64,7 @@ class RedesignPreviewTest extends TestCase
             ->assertSee('href="/v2"', false)               // switch back to Arabic
             ->assertSee('img/r/s2-ministry-en-m.webp', false) // copies prepared mirrored, so the sign and the map read right
             ->assertSee('img/r/s4-map-en-1920.webp', false)
+            ->assertSee('https://www.creativemaark.com/en', false)   // the English footer links the English site
             ->assertDontSee('fbevents.js', false);
         // every section, field and choice of the Arabic page is on the English page too
         $ar = $this->get('/v2')->getContent();

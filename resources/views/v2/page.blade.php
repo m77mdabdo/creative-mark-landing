@@ -29,6 +29,7 @@
 @include('v2.sections.c4')
 @include('v2.sections.s7')
 </main>
+@include('v2.partials.footer')
 @include('v2.partials.dock')
 @include('v2.partials.toast')
 <script type="application/json" id="cm-config">@json($formConfig)</script>
