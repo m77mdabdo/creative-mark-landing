@@ -1,7 +1,7 @@
 {{-- Chapter 3: gold coins and a rising arrow before the Riyadh skyline, behind the price and the free year. --}}
 <div class="chap" id="c3">
   <picture class="pic">
-    <source media="(max-width: 820px)" srcset="{{ asset('img/r/s3-growth-m.webp') }}" width="540" height="1077">
+    <source media="(max-width: 820px)" srcset="{{ asset('img/r/s3-growth-m.webp') }}" width="401" height="874">
     <img src="{{ asset('img/r/s3-growth-1280.webp') }}"
          srcset="{{ asset('img/r/s3-growth-960.webp') }} 960w, {{ asset('img/r/s3-growth-1280.webp') }} 1280w, {{ asset('img/r/s3-growth-1920.webp') }} 1920w"
          sizes="62vw" width="1918" height="1077" alt="عملات ذهبية وسهم صاعد أمام أفق الرياض" loading="lazy" decoding="async">
