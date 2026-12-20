@@ -27,8 +27,8 @@
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint); } }, {passive: true});
   addEventListener('resize', measure, {passive: true});
   addEventListener('load', measure);
-  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
-  measure();
+  // ResizeObserver also reports once right after it starts, so no extra measuring (and forced layout) at startup
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body); else measure();
 
   /* text rises in once, the first time it comes into view */
   if (!reduce && 'IntersectionObserver' in window) {
@@ -38,8 +38,10 @@
       io.unobserve(e.target);
     }), {threshold: .2});
     // what is already on screen when the page opens stays visible: no delay before the visitor can read it
+    // read every position first, then change classes, so the page is laid out once and not once per element
+    const below = new Set([...document.querySelectorAll('.tx .rv')].filter(el => el.getBoundingClientRect().top >= innerHeight));
     document.querySelectorAll('.tx').forEach(tx => tx.querySelectorAll('.rv').forEach((el, i) => {
-      if (el.getBoundingClientRect().top < innerHeight) return;
+      if (!below.has(el)) return;
       el.classList.add('pre');
       el.style.transitionDelay = (i * 90) + 'ms';
       io.observe(el);
