@@ -1,4 +1,5 @@
-{{-- Phones only: the booking bar pinned to the bottom, and WhatsApp just above it. Both leave while the form is on screen. --}}
+{{-- The booking bar pinned to the bottom (phones only) and the floating WhatsApp button (every screen: above the bar on phones,
+     bottom-left corner on wide screens). Both leave while the form is on screen. --}}
 <div class="dock" id="dock">
   @include('v2.partials.go', ['label' => 'احجز استشارتك المجانية الآن'])
 </div>

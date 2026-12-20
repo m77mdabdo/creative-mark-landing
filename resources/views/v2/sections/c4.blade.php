@@ -28,7 +28,7 @@
           </li>
           @endforeach
         </ul>
-        <div class="rev-dots" id="revDots" aria-hidden="true"></div>
+        <div class="rev-dots" id="revDots" role="group" aria-label="مجموعات الآراء"></div>
       </div>
 
       @include('v2.partials.go')

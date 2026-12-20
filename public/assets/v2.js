@@ -105,11 +105,15 @@
     const phone = matchMedia('(max-width: 820px)');
     let page = 0, idx = 0, timer = null, seen = false, held = false, resumeT;
     revs.classList.add('js');
-    dots.innerHTML = '<i></i>'.repeat(pages);
+    dots.innerHTML = Array.from({length: pages}, (_, i) => `<button type="button" aria-label="آراء ${i * per + 1} إلى ${Math.min(cards.length, (i + 1) * per)}"></button>`).join('');
+    dots.addEventListener('click', e => {   // a dot shows its four reviews and restarts the 10 s count
+      const b = e.target.closest('button'); if (!b) return;
+      showPage([...dots.children].indexOf(b)); run();
+    });
     const showPage = n => {
       page = (n + pages) % pages;
       cards.forEach((c, i) => c.classList.toggle('on', Math.floor(i / per) === page));
-      [...dots.children].forEach((d, i) => d.classList.toggle('on', i === page));
+      [...dots.children].forEach((d, i) => { d.classList.toggle('on', i === page); d.setAttribute('aria-current', i === page ? 'true' : 'false'); });
     };
     const fit = () => {   // every page gets the height of the tallest card, so the button below never jumps
       if (phone.matches) { revs.style.removeProperty('--rh'); return; }
