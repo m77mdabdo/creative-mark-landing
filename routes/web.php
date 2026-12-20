@@ -19,6 +19,7 @@ $stateless = [
 ];
 Route::get('/', [LandingController::class, 'show'])->withoutMiddleware($stateless)->name('landing');
 Route::get('/v2', [LandingController::class, 'preview'])->withoutMiddleware($stateless)->name('landing.v2');
+Route::get('/activity', [LandingController::class, 'activity'])->withoutMiddleware($stateless)->middleware('throttle:60,1')->name('landing.activity');
 Route::get('/privacy', [LandingController::class, 'privacy'])->withoutMiddleware($stateless)->name('privacy');
 Route::get('/robots.txt', [LandingController::class, 'robots'])->withoutMiddleware($stateless);
 Route::get('/sitemap.xml', [LandingController::class, 'sitemap'])->withoutMiddleware($stateless);

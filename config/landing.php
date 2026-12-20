@@ -25,6 +25,10 @@ return [
     // The redesign is built at /v2 while it is in progress. Off unless this is set (never on the live site).
     'v2_preview' => (bool) env('LANDING_V2_PREVIEW', false),
 
+    // Booking notifications show new bookings made from this date on (Y-m-d, Riyadh time), and none without it.
+    // Set it on the day the form that tells visitors about the notifications goes live.
+    'activity_since' => env('LANDING_ACTIVITY_SINCE'),
+
     'admin' => [
         'name' => env('ADMIN_NAME', 'Creative Mark Admin'),
         'email' => env('ADMIN_EMAIL', 'admin@example.com'),

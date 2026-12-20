@@ -95,4 +95,121 @@
     document.querySelectorAll('.sec .go').forEach(b => glow.observe(b));
     dock && dock.querySelector('.go').classList.add('lit');
   }
+  /* client reviews: four at a time on wide screens (the next four every 10 s), a swipeable row on phones
+     that moves on by one card every few seconds. Both stop while off screen, in a hidden tab, or while touched. */
+  const revs = $('revs'), track = $('revTrack');
+  if (revs && track) {
+    const cards = [...track.children], per = 4, pages = Math.ceil(cards.length / per), dots = $('revDots');
+    const phone = matchMedia('(max-width: 820px)');
+    let page = 0, idx = 0, timer = null, seen = false, held = false, resumeT;
+    revs.classList.add('js');
+    dots.innerHTML = '<i></i>'.repeat(pages);
+    const showPage = n => {
+      page = (n + pages) % pages;
+      cards.forEach((c, i) => c.classList.toggle('on', Math.floor(i / per) === page));
+      [...dots.children].forEach((d, i) => d.classList.toggle('on', i === page));
+    };
+    const fit = () => {   // every page gets the height of the tallest card, so the button below never jumps
+      if (phone.matches) { revs.style.removeProperty('--rh'); return; }
+      revs.style.removeProperty('--rh');
+      cards.forEach(c => c.classList.add('on'));
+      const h = Math.max(...cards.map(c => c.getBoundingClientRect().height));
+      revs.style.setProperty('--rh', Math.ceil(h) + 'px');
+      showPage(page);
+    };
+    const nearest = () => {   // the card whose start (right edge, Arabic) sits closest to the row's start
+      const r = track.getBoundingClientRect().right - parseFloat(getComputedStyle(track).paddingRight);
+      let best = 0, d = Infinity;
+      cards.forEach((c, i) => { const x = Math.abs(c.getBoundingClientRect().right - r); if (x < d) { d = x; best = i; } });
+      return best;
+    };
+    const slideTo = i => {
+      const r = track.getBoundingClientRect().right - parseFloat(getComputedStyle(track).paddingRight);
+      track.scrollBy({left: cards[i].getBoundingClientRect().right - r, behavior: reduce ? 'auto' : 'smooth'});
+      idx = i;
+    };
+    const tick = () => {
+      if (phone.matches) { slideTo((nearest() + 1) % cards.length); return; }
+      track.classList.add('fade');
+      setTimeout(() => { showPage(page + 1); track.classList.remove('fade'); }, 450);
+    };
+    const run = () => {
+      clearInterval(timer); timer = null;
+      if (reduce || !seen || held || document.hidden) return;
+      timer = setInterval(tick, phone.matches ? 3500 : 10000);
+    };
+    showPage(0);
+    addEventListener('load', fit);
+    if (document.fonts) document.fonts.ready.then(fit);
+    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); run(); }, 200); }, {passive: true});
+    phone.addEventListener && phone.addEventListener('change', () => { fit(); run(); });
+    document.addEventListener('visibilitychange', run);
+    const hold = () => { held = true; clearTimeout(resumeT); run(); };
+    const release = () => { clearTimeout(resumeT); resumeT = setTimeout(() => { held = false; run(); }, 5000); };
+    track.addEventListener('pointerdown', hold, {passive: true});
+    track.addEventListener('touchstart', hold, {passive: true});
+    track.addEventListener('pointerup', release, {passive: true});
+    track.addEventListener('touchend', release, {passive: true});
+    revs.addEventListener('mouseenter', hold);
+    revs.addEventListener('mouseleave', release);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => { seen = es[0].isIntersecting; run(); }, {threshold: .3}).observe(revs);
+    }
+  }
+
+  /* booking notifications: new bookings (first name, city, real time) first, then earlier clients without a time.
+     One every 10 s, shown for 5 s; none while the menu is open or the form is on screen; × hides them for the visit. */
+  const toast = $('toast');
+  if (toast) {
+    let past = [];
+    try { past = JSON.parse($('pastBookings').textContent) || []; } catch (e) {}
+    for (let i = past.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [past[i], past[j]] = [past[j], past[i]]; }
+    let off = false, fresh = [], shown = new Set(), p = 0, formOn = false;
+    try { off = sessionStorage.getItem('cm-toast-off') === '1'; } catch (e) {}
+    const ago = s => {
+      const m = Math.floor(s / 60), h = Math.floor(m / 60);
+      if (m < 1) return 'الآن';
+      if (m < 60) return m === 1 ? 'منذ دقيقة' : m === 2 ? 'منذ دقيقتين' : 'منذ ' + m + (m <= 10 ? ' دقائق' : ' دقيقة');
+      return h === 1 ? 'منذ ساعة' : h === 2 ? 'منذ ساعتين' : 'منذ ' + h + (h <= 10 ? ' ساعات' : ' ساعة');
+    };
+    const load = () => {
+      const url = document.body.dataset.activity;
+      if (!url || !window.fetch) return;
+      const t0 = Date.now();
+      fetch(url, {headers: {Accept: 'application/json'}}).then(r => r.ok ? r.json() : null).then(d => {
+        if (!d || !Array.isArray(d.items)) return;
+        fresh = d.items.filter(i => i && typeof i.n === 'string').map(i => ({n: i.n, c: i.c, at: t0 - (+i.s || 0) * 1000}));
+      }).catch(() => {});
+    };
+    const next = () => {
+      const f = fresh.find(i => !shown.has(i.n + i.at));
+      if (f) { shown.add(f.n + f.at); return {name: f.n, did: 'حجز استشارة تأسيس شركة', meta: (f.c ? f.c + ' · ' : '') + ago((Date.now() - f.at) / 1000)}; }
+      if (!past.length) return null;
+      const b = past[p++ % past.length];
+      return {name: b.name, did: b.did, meta: b.city};
+    };
+    const show = () => {
+      if (off || formOn || document.hidden || !menu.hidden) return;
+      const it = next();
+      if (!it) return;
+      $('tName').textContent = it.name;
+      $('tDid').textContent = it.did;
+      $('tMeta').textContent = it.meta;
+      toast.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('on')));
+      setTimeout(() => toast.classList.remove('on'), 5000);
+    };
+    $('toastX').addEventListener('click', () => {
+      off = true; toast.classList.remove('on');
+      try { sessionStorage.setItem('cm-toast-off', '1'); } catch (e) {}
+    });
+    if (form && 'IntersectionObserver' in window) {
+      new IntersectionObserver(es => { formOn = es[0].isIntersecting; if (formOn) toast.classList.remove('on'); }, {threshold: .15}).observe(form);
+    }
+    if (!off) {
+      load();
+      setInterval(load, 60000);
+      setTimeout(() => { show(); setInterval(show, 10000); }, 4000);
+    }
+  }
 })();

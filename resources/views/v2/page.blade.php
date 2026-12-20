@@ -16,14 +16,16 @@
 <style>{!! file_get_contents(public_path('assets/v2-fonts.css')) !!}</style>
 <link rel="stylesheet" href="{{ $asset('assets/v2.css') }}">
 </head>
-<body>
+<body data-activity="{{ route('landing.activity', absolute: false) }}">
 @include('v2.sections.header')
 <main>
 @include('v2.sections.s1')
 @include('v2.sections.c2')
 @include('v2.sections.c3')
+@include('v2.sections.c4')
 </main>
 @include('v2.partials.dock')
+@include('v2.partials.toast')
 <script src="{{ $asset('assets/v2.js') }}" defer></script>
 </body>
 </html>

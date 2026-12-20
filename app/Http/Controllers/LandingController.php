@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Response;
+use App\Models\Lead;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
@@ -49,8 +50,44 @@ class LandingController extends Controller
         abort_unless(config('landing.v2_preview'), 404);
 
         return response(view('v2.page', [
+            'reviews' => config('landing_v2.reviews'),
+            'pastBookings' => config('landing_v2.past_bookings'),
             'waLink' => 'https://wa.me/'.config('landing.wa_number').'?text='.rawurlencode('السلام عليكم، عاوز أحجز استشارة لتأسيس شركة في السعودية.'),
         ])->render())->header('Cache-Control', 'no-store')->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    /**
+     * Recent bookings for the notifications: first name, city and age in seconds, nothing else.
+     * Only bookings since landing.activity_since, from the last two days, duplicates left out.
+     */
+    public function activity(): \Illuminate\Http\JsonResponse
+    {
+        $items = Cache::remember('activity:v'.Cache::get('page-version', 0), 30, function () {
+            $since = config('landing.activity_since');
+            $from = is_string($since) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $since)
+                ? \Carbon\Carbon::createFromFormat('!Y-m-d', $since, 'Asia/Riyadh') : null;
+            if (! $from) {
+                return [];
+            }
+            $cities = ['riyadh' => 'الرياض', 'jeddah' => 'جدة', 'east' => 'الدمام والخبر'];
+
+            return Lead::query()
+                ->where('is_duplicate', false)
+                ->where('created_at', '>=', max($from, now()->subDays(2)))
+                ->latest()->limit(8)->get(['name', 'city', 'created_at'])
+                ->map(function (Lead $l) use ($cities) {
+                    $first = mb_substr((string) preg_split('/\s+/u', trim($l->name))[0], 0, 20);
+
+                    return preg_match('/^[\p{Arabic}\p{Latin}]{2,20}$/u', $first)
+                        ? ['n' => $first, 'c' => $cities[$l->city] ?? null, 't' => $l->created_at->getTimestamp()]
+                        : null;
+                })->filter()->values()->all();
+        });
+        $now = time();
+
+        return response()->json(['items' => array_map(fn ($i) => ['n' => $i['n'], 'c' => $i['c'], 's' => max(0, $now - $i['t'])], $items)])
+            ->header('Cache-Control', 'public, max-age=30')
+            ->header('X-Robots-Tag', 'noindex');
     }
 
     /** While LANDING_NOINDEX is on, search engines are asked to stay out; on the live site they get the sitemap. */

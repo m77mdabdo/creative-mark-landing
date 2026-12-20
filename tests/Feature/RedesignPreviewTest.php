@@ -25,7 +25,15 @@ class RedesignPreviewTest extends TestCase
             ->assertSee('احجز استشارتك المجانية الآن', false)
             ->assertSee('https://wa.me/', false)
             ->assertSee('data-count="15000"', false)
-            ->assertSee('سنة كاملة مجاناً', false);
+            ->assertSee('سنة كاملة مجاناً', false)
+            ->assertSee('ليه أكثر من 500 مستثمر', false)
+            ->assertSee('data-count="500"', false)
+            ->assertSee('شركة سعودية موثقة من وزارة الاستثمار', false)
+            ->assertSee('محمد العتيبي', false)
+            ->assertSee('سامر عبدالله', false)
+            ->assertSee('id="pastBookings"', false)
+            ->assertSee('data-activity="/activity"', false)
+            ->assertDontSee('منذ 3 دقائق', false);   // earlier clients carry no made-up time
         $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
     }
 }
