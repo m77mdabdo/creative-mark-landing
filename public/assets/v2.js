@@ -97,70 +97,69 @@
     document.querySelectorAll('.sec .go').forEach(b => glow.observe(b));
     dock && dock.querySelector('.go').classList.add('lit');
   }
-  /* client reviews: four at a time on wide screens (the next four every 10 s), a swipeable row on phones
-     that moves on by one card every few seconds. Both stop while off screen, in a hidden tab, or while touched. */
+  /* client reviews. Wide screens: four at a time, the next four every 10 s (or the dot clicked).
+     Phones: the row glides on its own without stopping; a finger on it holds it, and it rests while off screen
+     or in a hidden tab. With reduced motion phones get a plain row to swipe. */
   const revs = $('revs'), track = $('revTrack');
   if (revs && track) {
     const cards = [...track.children], per = 4, pages = Math.ceil(cards.length / per), dots = $('revDots');
     const phone = matchMedia('(max-width: 820px)');
-    let page = 0, idx = 0, timer = null, seen = false, held = false, resumeT;
+    let page = 0, timer = null, seen = false, held = false, resumeT;
     revs.classList.add('js');
-    dots.innerHTML = Array.from({length: pages}, (_, i) => `<button type="button" aria-label="آراء ${i * per + 1} إلى ${Math.min(cards.length, (i + 1) * per)}"></button>`).join('');
-    dots.addEventListener('click', e => {   // a dot shows its four reviews and restarts the 10 s count
-      const b = e.target.closest('button'); if (!b) return;
-      showPage([...dots.children].indexOf(b)); run();
-    });
     const showPage = n => {
       page = (n + pages) % pages;
       cards.forEach((c, i) => c.classList.toggle('on', Math.floor(i / per) === page));
       [...dots.children].forEach((d, i) => { d.classList.toggle('on', i === page); d.setAttribute('aria-current', i === page ? 'true' : 'false'); });
     };
-    const fit = () => {   // every page gets the height of the tallest card, so the button below never jumps
-      if (phone.matches) { revs.style.removeProperty('--rh'); return; }
+    dots.innerHTML = Array.from({length: pages}, (_, i) => `<button type="button" aria-label="آراء ${i * per + 1} إلى ${Math.min(cards.length, (i + 1) * per)}"></button>`).join('');
+    dots.addEventListener('click', e => {   // a dot shows its four reviews and restarts the 10 s count
+      const b = e.target.closest('button'); if (!b) return;
+      showPage([...dots.children].indexOf(b)); run();
+    });
+    if (!reduce) {   // the copy that follows the originals in the phone row; screen readers and the keyboard skip it
+      cards.forEach(c => { const k = c.cloneNode(true); k.classList.add('clone'); k.classList.remove('on'); k.setAttribute('aria-hidden', 'true'); k.inert = true; track.appendChild(k); });
+    }
+    const fit = () => {
       revs.style.removeProperty('--rh');
-      cards.forEach(c => c.classList.add('on'));
+      if (phone.matches) {   // same speed on every phone: about 38 px a second
+        if (!reduce) revs.style.setProperty('--dur', Math.round(track.scrollWidth / 2 / 38) + 's');
+        return;
+      }
+      cards.forEach(c => c.classList.add('on'));   // every page gets the tallest card's height, so the button below never jumps
       const h = Math.max(...cards.map(c => c.getBoundingClientRect().height));
       revs.style.setProperty('--rh', Math.ceil(h) + 'px');
       showPage(page);
     };
-    const nearest = () => {   // the card whose start (right edge, Arabic) sits closest to the row's start
-      const r = track.getBoundingClientRect().right - parseFloat(getComputedStyle(track).paddingRight);
-      let best = 0, d = Infinity;
-      cards.forEach((c, i) => { const x = Math.abs(c.getBoundingClientRect().right - r); if (x < d) { d = x; best = i; } });
-      return best;
-    };
-    const slideTo = i => {
-      const r = track.getBoundingClientRect().right - parseFloat(getComputedStyle(track).paddingRight);
-      track.scrollBy({left: cards[i].getBoundingClientRect().right - r, behavior: reduce ? 'auto' : 'smooth'});
-      idx = i;
-    };
     const tick = () => {
-      if (phone.matches) { slideTo((nearest() + 1) % cards.length); return; }
       track.classList.add('fade');
       setTimeout(() => { showPage(page + 1); track.classList.remove('fade'); }, 450);
     };
     const run = () => {
       clearInterval(timer); timer = null;
-      if (reduce || !seen || held || document.hidden) return;
-      timer = setInterval(tick, phone.matches ? 3500 : 10000);
+      const marquee = phone.matches && !reduce;
+      revs.classList.toggle('marquee', marquee);
+      revs.classList.toggle('paused', marquee && (!seen || held || document.hidden));
+      if (marquee || reduce || !seen || held || document.hidden) return;
+      timer = setInterval(tick, 10000);
     };
     showPage(0);
+    run();
     addEventListener('load', fit);
     if (document.fonts) document.fonts.ready.then(fit);
-    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); run(); }, 200); }, {passive: true});
-    phone.addEventListener && phone.addEventListener('change', () => { fit(); run(); });
+    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { run(); fit(); }, 200); }, {passive: true});
+    phone.addEventListener && phone.addEventListener('change', () => { run(); fit(); });
     document.addEventListener('visibilitychange', run);
     const hold = () => { held = true; clearTimeout(resumeT); run(); };
-    const release = () => { clearTimeout(resumeT); resumeT = setTimeout(() => { held = false; run(); }, 5000); };
-    track.addEventListener('pointerdown', hold, {passive: true});
+    const release = () => { clearTimeout(resumeT); resumeT = setTimeout(() => { held = false; run(); }, phone.matches ? 1200 : 5000); };
     track.addEventListener('touchstart', hold, {passive: true});
-    track.addEventListener('pointerup', release, {passive: true});
     track.addEventListener('touchend', release, {passive: true});
-    revs.addEventListener('mouseenter', hold);
-    revs.addEventListener('mouseleave', release);
+    track.addEventListener('touchcancel', release, {passive: true});
+    // the mouse holds the four on wide screens only (a tap on a phone fires mouseenter with no mouseleave after it)
+    revs.addEventListener('mouseenter', () => { if (!phone.matches) hold(); });
+    revs.addEventListener('mouseleave', () => { if (!phone.matches) release(); });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(es => { seen = es[0].isIntersecting; run(); }, {threshold: .3}).observe(revs);
-    }
+      new IntersectionObserver(es => { seen = es[0].isIntersecting; run(); }, {threshold: .1}).observe(revs);
+    } else seen = true;
   }
 
   /* booking notifications: new bookings (first name, city, real time) first, then earlier clients without a time.
