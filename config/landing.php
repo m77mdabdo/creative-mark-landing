@@ -22,11 +22,9 @@ return [
 
     'noindex' => (bool) env('LANDING_NOINDEX', true),
 
-    // The redesign is built at /v2 while it is in progress. Off unless this is set (never on the live site).
-
     // Booking notifications show new bookings made from this date on (Y-m-d, Riyadh time), and none without it.
-    // Set it on the day the form that tells visitors about the notifications goes live.
-    'activity_since' => env('LANDING_ACTIVITY_SINCE'),
+    // The form that tells visitors about the notifications went live on 2026-12-20; LANDING_ACTIVITY_SINCE overrides it.
+    'activity_since' => env('LANDING_ACTIVITY_SINCE', '2026-12-20'),
 
     'admin' => [
         'name' => env('ADMIN_NAME', 'Creative Mark Admin'),
