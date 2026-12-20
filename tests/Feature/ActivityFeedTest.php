@@ -16,7 +16,7 @@ class ActivityFeedTest extends TestCase
     {
         return app(LeadService::class)->store(array_merge([
             'name' => 'Test', 'company' => 'Co', 'email' => 't@example.com', 'phone' => '+966551234567',
-            'hasCo' => 'no', 'sub' => 'yes', 'city' => 'jeddah', 'act' => 'trade', 'source' => 'snap',
+            'hasCo' => 'no', 'sub' => 'yes', 'city' => 'jeddah', 'act' => 'trade', 'source' => 'snap', 'showName' => true,
         ], $o))['lead'];
     }
 
@@ -39,6 +39,13 @@ class ActivityFeedTest extends TestCase
         $this->assertStringNotContainsString('966', $res->getContent());
         $this->assertStringNotContainsString('example.com', $res->getContent());
         $this->assertStringNotContainsString('عبده', $res->getContent());
+    }
+
+    public function test_feed_leaves_out_people_who_did_not_agree(): void
+    {
+        config(['landing.activity_since' => now('Asia/Riyadh')->subDay()->format('Y-m-d')]);
+        $this->lead(['name' => 'Hidden Person', 'showName' => false]);
+        $this->getJson('/activity')->assertOk()->assertExactJson(['items' => []]);
     }
 
     public function test_feed_leaves_out_old_bookings_and_odd_names(): void

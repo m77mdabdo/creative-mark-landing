@@ -32,3 +32,11 @@ After any code change: Deploy → Manage deployments → Edit → Version: **New
 2. Apps Script → run `showSecret` → copy the `SHEETS_WEBHOOK_SECRET=…` line from the execution log.
 3. Double-click `connect-google-sheet.command`: it reads the secret from the clipboard, saves it in `.env`, clears the clipboard
    and sends every saved booking to the sheet. (On Hostinger: put both lines in `.env`, then `php artisan config:cache`.)
+
+## Redesigned form (December 2026)
+
+The new form asks "ناوي تبدأ إمتى؟" and no longer asks for company, email or city.
+
+- Sales Tracker: a new last column **ناوي تبدأ إمتى؟** (`Start`). It is added by itself, with its title, the first time a lead needs it; no other column moves. Company, Email and City stay empty for leads from the new form.
+- Raw Log: two new last columns, **ناوي تبدأ إمتى؟** and **يظهر اسمه في الإشعارات؟**. The header row is rewritten once to include them.
+- To switch the sheet over: Apps Script → replace the code with the new `google-apps-script/Code.gs` → Save → Deploy → Manage deployments → Edit → Version: **New version**. The URL and the secret stay the same; there is no need to run `setup()` again.

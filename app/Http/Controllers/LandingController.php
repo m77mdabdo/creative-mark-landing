@@ -50,6 +50,13 @@ class LandingController extends Controller
         abort_unless(config('landing.v2_preview'), 404);
 
         return response(view('v2.page', [
+            'pixels' => false,   // the preview never reports visits or bookings to the ad platforms
+            'formConfig' => [
+                'endpoint' => route('leads.store', absolute: false),
+                'tokenUrl' => route('leads.token', absolute: false),
+                'wa' => config('landing.wa_number'),
+                'adsLabel' => null,
+            ],
             'reviews' => config('landing_v2.reviews'),
             'pastBookings' => config('landing_v2.past_bookings'),
             'waLink' => 'https://wa.me/'.config('landing.wa_number').'?text='.rawurlencode('السلام عليكم، عاوز أحجز استشارة لتأسيس شركة في السعودية.'),
@@ -58,7 +65,7 @@ class LandingController extends Controller
 
     /**
      * Recent bookings for the notifications: first name, city and age in seconds, nothing else.
-     * Only bookings since landing.activity_since, from the last two days, duplicates left out.
+     * Only bookings that agreed to it, since landing.activity_since, from the last two days, duplicates left out.
      */
     public function activity(): \Illuminate\Http\JsonResponse
     {
@@ -73,6 +80,7 @@ class LandingController extends Controller
 
             return Lead::query()
                 ->where('is_duplicate', false)
+                ->where('show_in_feed', true)   // only visitors who left "show my first name" ticked
                 ->where('created_at', '>=', max($from, now()->subDays(2)))
                 ->latest()->limit(8)->get(['name', 'city', 'created_at'])
                 ->map(function (Lead $l) use ($cities) {

@@ -30,19 +30,23 @@
   // ResizeObserver also reports once right after it starts, so no extra measuring (and forced layout) at startup
   if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body); else measure();
 
-  /* text rises in once, the first time it comes into view */
+  /* text rises in once, the first time it comes into view. The observer's first report says what is on screen
+     when the page opens (that stays visible), without reading any position by hand, so nothing forces a layout. */
   if (!reduce && 'IntersectionObserver' in window) {
+    const first = new WeakSet();
     const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.classList.remove('pre');
-      io.unobserve(e.target);
-    }), {threshold: .2});
-    // what is already on screen when the page opens stays visible: no delay before the visitor can read it
-    // read every position first, then change classes, so the page is laid out once and not once per element
-    const below = new Set([...document.querySelectorAll('.tx .rv')].filter(el => el.getBoundingClientRect().top >= innerHeight));
-    document.querySelectorAll('.tx').forEach(tx => tx.querySelectorAll('.rv').forEach((el, i) => {
-      if (!below.has(el)) return;
-      el.classList.add('pre');
+      const el = e.target;
+      if (!first.has(el)) {
+        first.add(el);
+        if (e.isIntersecting) { io.unobserve(el); el.style.transitionDelay = ''; } else el.classList.add('pre');
+        return;
+      }
+      if (e.intersectionRatio >= .2) {
+        el.classList.remove('pre'); io.unobserve(el);
+        el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, {once: true});   // hover effects get no delay
+      }
+    }), {threshold: [0, .2]});
+    document.querySelectorAll('.tx, .book-in').forEach(group => group.querySelectorAll('.rv').forEach((el, i) => {
       el.style.transitionDelay = (i * 90) + 'ms';
       io.observe(el);
     }));

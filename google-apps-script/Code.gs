@@ -25,13 +25,14 @@ const C = { black: '#0B0B0C', ink: '#141210', gold: '#C9A24B', gold2: '#E8C97A',
 
 const TRACKER_HEADERS = ['Lead ID', 'Created', 'Full Name', 'Phone', 'WhatsApp', 'Market', 'Email', 'Company',
   'Registered Co.', 'Other / Subsidiary Co.', 'City', 'Activity', 'Score', 'Quality', 'Source', 'Campaign', 'Ad',
-  'Assigned To', 'Sales Status', 'Status Updated', 'Sales Notes', 'Duplicate?', 'Page Lang'];
+  'Assigned To', 'Sales Status', 'Status Updated', 'Sales Notes', 'Duplicate?', 'Page Lang', 'Start'];
+// 'Start' (the redesigned form's "ناوي تبدأ إمتى؟") is last so the columns of an existing sheet do not move.
 const COL = {}; TRACKER_HEADERS.forEach((h, i) => COL[h] = i + 1);
 // Column titles people see. Every landing-page form question is shown word for word, so each answer sits under its question.
 const FORM_QUESTIONS = {
   'Full Name': 'الاسم الكامل', 'Company': 'اسم شركتك', 'Email': 'البريد الإلكتروني', 'Phone': 'رقم الجوال (واتساب)',
   'Registered Co.': 'هل لديك شركة مسجلة حالياً؟', 'Other / Subsidiary Co.': 'هل لديك شركة ثانية مستحوذ عليها أو شركة تابعة؟',
-  'City': 'ناوي تبدأ فين؟', 'Activity': 'النشاط'
+  'City': 'ناوي تبدأ فين؟', 'Activity': 'النشاط', 'Start': 'ناوي تبدأ إمتى؟'
 };
 const TITLES = TRACKER_HEADERS.map(h => FORM_QUESTIONS[h] || h);
 const STATUSES = ['Not Contacted', 'Contacted', 'No Answer', 'Interested', 'Meeting Booked', 'Proposal Sent', 'Won', 'Not Interested', 'Unqualified'];
@@ -113,7 +114,7 @@ function buildTracker_(ss) {
   const widths = { 'Lead ID': 150, 'Created': 130, 'Full Name': 170, 'Phone': 140, 'WhatsApp': 80, 'Market': 70, 'Email': 190,
     'Company': 170, 'Registered Co.': 150, 'Other / Subsidiary Co.': 190, 'City': 120, 'Activity': 140, 'Score': 60, 'Quality': 80,
     'Source': 75, 'Campaign': 130, 'Ad': 120, 'Assigned To': 130, 'Sales Status': 130, 'Status Updated': 135, 'Sales Notes': 260,
-    'Duplicate?': 85, 'Page Lang': 70 };
+    'Duplicate?': 85, 'Page Lang': 70, 'Start': 130 };
   Object.keys(widths).forEach(h => sh.setColumnWidth(COL[h], widths[h]));
 
   // dropdowns
@@ -139,6 +140,17 @@ function buildTracker_(ss) {
   try { sh.getRange(1, 1, sh.getMaxRows(), n).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, true, false); } catch (e) { /* already banded */ }
   if (!sh.getFilter()) sh.getRange(1, 1, sh.getMaxRows(), n).createFilter();
   return sh;
+}
+
+/* A sheet made before a column was added gets it (and its title) the first time a lead needs it. */
+function ensureColumns_(tr) {
+  const n = TRACKER_HEADERS.length;
+  if (tr.getMaxColumns() < n) tr.insertColumnsAfter(tr.getMaxColumns(), n - tr.getMaxColumns());
+  const head = tr.getRange(1, 1, 1, n).getValues()[0];
+  head.forEach((v, i) => {   // only empty title cells are filled: titles someone renamed by hand stay as they are
+    if (String(v) === '') tr.getRange(1, i + 1).setValue(TITLES[i]).setFontWeight('bold').setBackground(C.black).setFontColor(C.gold2)
+      .setFontFamily('Cairo').setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
+  });
 }
 
 function buildRaw_(ss) {
@@ -341,12 +353,13 @@ function doPost(e) {
         set('Email', l.email); set('Company', l.company); set('Registered Co.', l.registered); set('Other / Subsidiary Co.', l.subsidiary);
         set('City', l.city); set('Activity', l.activity); set('Quality', l.quality); set('Source', l.source);
         set('Campaign', l.campaign); set('Ad', l.ad); set('Assigned To', nextRep_(ss)); set('Sales Status', 'Not Contacted');
-        set('Duplicate?', l.duplicate); set('Page Lang', l.lang);
+        set('Duplicate?', l.duplicate); set('Page Lang', l.lang); set('Start', l.start);
         row[COL['Created'] - 1] = Utilities.parseDate(String(l.created), TZ, 'yyyy-MM-dd HH:mm:ss');
         row[COL['Score'] - 1] = Number(l.score) || 0;
         row[COL['WhatsApp'] - 1] = '=HYPERLINK("https://wa.me/' + String(l.phone || '').replace(/\D/g, '') + '","Chat ↗")';
         return row;
       });
+      ensureColumns_(tr);
       const start = tr.getLastRow() + 1;
       tr.getRange(start, COL['Lead ID'], rows.length, 1).setNumberFormat('@');
       tr.getRange(start, COL['Phone'], rows.length, 1).setNumberFormat('@');
@@ -356,8 +369,10 @@ function doPost(e) {
       const freshIds = new Set(fresh.map(l => String(l.id)));
       const rawRows = (data.rows || []).filter(r => freshIds.has(String(r[1]))).map(r => r.map(safe_));
       if (rawRows.length) {
-        if (raw.getLastRow() === 0 && Array.isArray(data.headers)) {
-          raw.appendRow(data.headers);
+        // first row, or new fields added at the end since the header was written: (re)write the header row
+        if (Array.isArray(data.headers) && (raw.getLastRow() === 0 || raw.getLastColumn() < data.headers.length)) {
+          if (raw.getMaxColumns() < data.headers.length) raw.insertColumnsAfter(raw.getMaxColumns(), data.headers.length - raw.getMaxColumns());
+          if (raw.getLastRow() === 0) raw.appendRow(data.headers); else raw.getRange(1, 1, 1, data.headers.length).setValues([data.headers]);
           raw.getRange(1, 1, 1, data.headers.length).setFontWeight('bold').setBackground(C.black).setFontColor(C.gold2);
         }
         raw.getRange(raw.getLastRow() + 1, 1, rawRows.length, rawRows[0].length).setNumberFormat('@').setValues(rawRows);

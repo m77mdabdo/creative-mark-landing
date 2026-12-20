@@ -15,6 +15,9 @@
 @endforeach
 <style>{!! file_get_contents(public_path('assets/v2-fonts.css')) !!}</style>
 <link rel="stylesheet" href="{{ $asset('assets/v2.css') }}">
+@if ($pixels ?? false)
+@include('partials.pixels')
+@endif
 </head>
 <body data-activity="{{ route('landing.activity', absolute: false) }}">
 @include('v2.sections.header')
@@ -23,9 +26,12 @@
 @include('v2.sections.c2')
 @include('v2.sections.c3')
 @include('v2.sections.c4')
+@include('v2.sections.s7')
 </main>
 @include('v2.partials.dock')
 @include('v2.partials.toast')
+<script type="application/json" id="cm-config">@json($formConfig)</script>
 <script src="{{ $asset('assets/v2.js') }}" defer></script>
+<script src="{{ $asset('assets/v2-form.js') }}" defer></script>
 </body>
 </html>

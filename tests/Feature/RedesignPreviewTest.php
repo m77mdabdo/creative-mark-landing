@@ -33,7 +33,13 @@ class RedesignPreviewTest extends TestCase
             ->assertSee('سامر عبدالله', false)
             ->assertSee('id="pastBookings"', false)
             ->assertSee('data-activity="/activity"', false)
-            ->assertDontSee('منذ 3 دقائق', false);   // earlier clients carry no made-up time
+            ->assertDontSee('منذ 3 دقائق', false)
+            ->assertSee('id="s7"', false)
+            ->assertSee('id="bk"', false)
+            ->assertSee('ناوي تبدأ إمتى؟', false)
+            ->assertSee('id="showName" checked', false)
+            ->assertSee('id="cm-config"', false)
+            ->assertDontSee('fbevents.js', false);   // the preview never reports to the ad platforms   // earlier clients carry no made-up time
         $this->assertStringContainsString('no-store', $this->get('/v2')->headers->get('Cache-Control'));
     }
 }

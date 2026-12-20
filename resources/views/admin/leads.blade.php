@@ -28,7 +28,7 @@
 
   <div class="tw">
     <table>
-      <thead><tr><th>التاريخ</th><th>رقم الطلب</th><th>الاسم</th><th>الشركة</th><th>الجوال</th><th>البريد</th><th>المدينة</th><th>النشاط</th><th>شركة؟ / تابعة؟</th><th>المصدر</th><th>الحالة / المندوب / ملاحظات</th></tr></thead>
+      <thead><tr><th>التاريخ</th><th>رقم الطلب</th><th>الاسم</th><th>الشركة</th><th>الجوال</th><th>البريد</th><th>المدينة / البدء</th><th>النشاط</th><th>شركة؟ / تابعة؟</th><th>المصدر</th><th>الحالة / المندوب / ملاحظات</th></tr></thead>
       <tbody>
       @forelse($leads as $l)
         <tr>
@@ -38,7 +38,7 @@
           <td>{{ $l->company }}</td>
           <td class="n"><a href="https://wa.me/{{ ltrim($l->phone, '+') }}" target="_blank" rel="noopener">{{ $l->phone }}</a></td>
           <td class="n">{{ $l->email }}</td>
-          <td>{{ $O::label($O::CITIES, $l->city) }}</td>
+          <td>{{ $l->city ? $O::label($O::CITIES, $l->city) : '' }}@if($l->start_when){{ $l->city ? ' · ' : '' }}{{ $O::label($O::STARTS, $l->start_when) }}@endif</td>
           <td>{{ $O::label($O::ACTIVITIES, $l->activity) }}</td>
           <td>{{ $O::label($O::YES_NO, $l->has_company) }} / {{ $O::label($O::YES_NO, $l->has_subsidiary) }}</td>
           <td>{{ $l->source }}@if($l->utm_campaign)<br><span class="muted">{{ \Illuminate\Support\Str::limit($l->utm_campaign, 30) }}</span>@endif</td>
