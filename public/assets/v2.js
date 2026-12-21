@@ -22,6 +22,23 @@
   menu.addEventListener('click', e => { if (e.target === menu || e.target.closest('a')) openMenu(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) openMenu(false); });
 
+  /* in-page links scroll to their section but keep the address clean (no #s7 in the URL bar).
+     An address that arrives with a section (an ad linking to #s7) goes there, then loses the # too. */
+  const cleanUrl = () => history.replaceState(history.state, '', location.pathname + location.search);
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = id ? document.getElementById(id) : document.body;
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({block: 'start'});   // smooth or instant from the CSS, which honours reduced motion
+    if (location.hash) cleanUrl();
+  });
+  if (location.hash && document.getElementById(location.hash.slice(1))) {
+    addEventListener('load', () => { document.getElementById(location.hash.slice(1))?.scrollIntoView({block: 'start'}); cleanUrl(); }, {once: true});
+  }
+
   /* gold line under the header follows the scroll. The page height is measured only when it can change
      (load, resize, content growing), never during scrolling, so each frame only writes a transform. */
   const bar = $('progress');
