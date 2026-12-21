@@ -39,6 +39,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', fn () => redirect()->route('admin.leads.index'));
         Route::get('leads', [LeadAdminController::class, 'index'])->name('leads.index');
         Route::get('leads/export', [LeadAdminController::class, 'export'])->middleware('throttle:6,1')->name('leads.export');
+        Route::get('stats', [LeadAdminController::class, 'stats'])->name('stats');
         Route::patch('leads/{lead}', [LeadAdminController::class, 'update'])->name('leads.update');
         Route::get('reps', [RepController::class, 'index'])->name('reps.index');
         Route::post('reps', [RepController::class, 'store'])->name('reps.store');

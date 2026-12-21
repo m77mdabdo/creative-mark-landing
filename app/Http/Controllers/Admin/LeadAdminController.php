@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LeadAdminController extends Controller
 {
-    private const FILTERS = ['q', 'status', 'source', 'city', 'activity', 'rep', 'from', 'to', 'dup'];
+    private const FILTERS = ['q', 'status', 'source', 'city', 'start', 'activity', 'rep', 'from', 'to', 'dup'];
 
     /** Only short plain-text filter values; arrays or huge strings from a tampered URL are dropped. */
     private static function filters(Request $request): array
@@ -48,6 +48,11 @@ class LeadAdminController extends Controller
             'stats' => $stats,
             'reps' => Rep::orderBy('name')->get(['id', 'name', 'active']),
         ]);
+    }
+
+    public function stats(\App\Support\LeadStats $stats): View
+    {
+        return view('admin.stats', $stats->get());
     }
 
     public function update(UpdateLeadRequest $request, Lead $lead): RedirectResponse

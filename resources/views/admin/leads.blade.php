@@ -17,7 +17,8 @@
     <label>بحث (اسم / جوال / رقم طلب)<input name="q" value="{{ $filters['q'] ?? '' }}" maxlength="80"></label>
     <label>الحالة<select name="status"><option value="">الكل</option>@foreach($O::STATUSES as $k => $v)<option value="{{ $k }}" @selected(($filters['status'] ?? '') === $k)>{{ $v }}</option>@endforeach</select></label>
     <label>المصدر<select name="source"><option value="">الكل</option>@foreach($O::SOURCES as $s)<option value="{{ $s }}" @selected(($filters['source'] ?? '') === $s)>{{ $s }}</option>@endforeach</select></label>
-    <label>المدينة<select name="city"><option value="">الكل</option>@foreach($O::CITIES as $k => $v)<option value="{{ $k }}" @selected(($filters['city'] ?? '') === $k)>{{ $v }}</option>@endforeach</select></label>
+    <label>ناوي يبدأ<select name="start"><option value="">الكل</option>@foreach($O::STARTS as $k => $v)<option value="{{ $k }}" @selected(($filters['start'] ?? '') === $k)>{{ $v }}</option>@endforeach</select></label>
+    <label>المدينة (الفورم القديم)<select name="city"><option value="">الكل</option>@foreach($O::CITIES as $k => $v)<option value="{{ $k }}" @selected(($filters['city'] ?? '') === $k)>{{ $v }}</option>@endforeach</select></label>
     <label>المندوب<select name="rep"><option value="">الكل</option>@foreach($reps as $r)<option value="{{ $r->id }}" @selected((string) ($filters['rep'] ?? '') === (string) $r->id)>{{ $r->name }}</option>@endforeach</select></label>
     <label>من<input type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
     <label>إلى<input type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
