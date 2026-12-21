@@ -54,6 +54,13 @@ class LeadAdminController extends Controller
     {
         $lead->update($request->validated());
 
+        if ($lead->wasChanged('show_in_feed')) {
+            Cache::increment('activity-version');   // the notifications drop or show this booking at once
+
+            return back()->with('ok', $lead->code.($lead->show_in_feed ? ' بقى ظاهر في الإشعارات.' : ' اتشال من الإشعارات.'))
+                ->header('X-LiteSpeed-Purge', '/activity');
+        }
+
         return back()->with('ok', 'تم حفظ '.$lead->code);
     }
 

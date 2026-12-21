@@ -19,6 +19,7 @@ class UpdateLeadRequest extends FormRequest
             'status' => ['sometimes', 'required', Rule::in(array_keys(LeadOptions::STATUSES))],
             'rep_id' => ['sometimes', 'nullable', 'integer', Rule::exists('reps', 'id')],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'show_in_feed' => ['sometimes', 'required', 'boolean'],
         ];
     }
 }

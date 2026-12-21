@@ -13,7 +13,7 @@ class Lead extends Model
     use HasFactory;
 
     /** Only what the dashboard may change. Everything else is set by LeadService. */
-    protected $fillable = ['status', 'rep_id', 'notes'];
+    protected $fillable = ['status', 'rep_id', 'notes', 'show_in_feed'];
 
     protected function casts(): array
     {
