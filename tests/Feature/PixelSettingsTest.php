@@ -44,8 +44,11 @@ class PixelSettingsTest extends TestCase
         $html = $this->get('https://www.creativemark.test/')->assertOk()->getContent();
         $this->assertStringContainsString("fbq('init',\"123456789012345\")", $html);
         $this->assertStringContainsString("snaptr('init',\"0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d\")", $html);
-        $this->assertStringContainsString('ttq.load("C1A2B3C4D5E6F7G8H9I0")', $html);
-        $this->assertStringContainsString('gtag/js?id=AW-1234567890', $html);
+        $this->assertStringContainsString('var id="C1A2B3C4D5E6F7G8H9I0"', $html);
+        $this->assertStringContainsString("gtag('config',\"AW-1234567890\")", $html);
+        // the platforms' scripts are fetched only after the page has loaded, never as <script src> in the page itself
+        $this->assertStringContainsString("addEventListener('load'", $html);
+        $this->assertStringNotContainsString('<script async src="https://www.googletagmanager.com', $html);
         preg_match('#id="cm-config">(.*?)</script>#s', $html, $m);
         $this->assertSame('AW-1234567890/AbC-D_efGhIj', json_decode($m[1], true)['adsLabel']);
     }
@@ -85,8 +88,17 @@ class PixelSettingsTest extends TestCase
         auth()->logout();
         $html = $this->get('https://www.creativemark.test/')->getContent();
         $this->assertStringNotContainsString('fbq(', $html);
-        $this->assertStringContainsString('ttq.load(', $html);
+        $this->assertStringContainsString('var id="C1A2B3C4D5E6F7G8H9I0"', $html);
         $this->actingAs($admin)->get('/admin/pixels')->assertOk()->assertSee('مقفول')->assertSee('C1A2B3C4D5E6F7G8H9I0');
+    }
+
+    public function test_no_pixel_code_at_all_when_every_id_is_empty(): void
+    {
+        $this->actingAs($this->admin())->put('/admin/pixels', ['meta' => '', 'snap' => '', 'tiktok' => '', 'google_ads' => '', 'google_ads_label' => '']);
+        auth()->logout();
+        $html = $this->get('https://www.creativemark.test/')->getContent();
+        $this->assertStringNotContainsString('cmPx', $html);
+        $this->assertStringNotContainsString('gtag(', $html);
     }
 
     public function test_landing_still_works_before_the_settings_table_exists(): void
