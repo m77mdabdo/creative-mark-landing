@@ -83,7 +83,7 @@ class LandingController extends Controller
      */
     public function activity(): \Illuminate\Http\JsonResponse
     {
-        $items = Cache::remember('activity:v'.Cache::get('page-version', 0), 30, function () {
+        $items = Cache::remember(self::activityKey(), 30, function () {
             $since = config('landing.activity_since');
             $from = is_string($since) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $since)
                 ? \Carbon\Carbon::createFromFormat('!Y-m-d', $since, 'Asia/Riyadh') : null;
@@ -110,6 +110,12 @@ class LandingController extends Controller
         return response()->json(['items' => array_map(fn ($i) => ['n' => $i['n'], 'c' => $i['c'], 's' => max(0, $now - $i['t'])], $items)])
             ->header('Cache-Control', 'public, max-age=30')
             ->header('X-Robots-Tag', 'noindex');
+    }
+
+    /** Changes with every deploy (page-version) and every time the dashboard shows or hides a booking (activity-version). */
+    public static function activityKey(): string
+    {
+        return 'activity:v'.Cache::get('page-version', 0).'.'.Cache::get('activity-version', 0);
     }
 
     /** While LANDING_NOINDEX is on, search engines are asked to stay out; on the live site they get the sitemap. */

@@ -50,6 +50,12 @@
               <input name="notes" value="{{ $l->notes }}" maxlength="2000" placeholder="ملاحظات" aria-label="ملاحظات">
               <button class="btn sm" type="submit">حفظ</button>
             </form>
+            <form class="feed-form" method="post" action="{{ route('admin.leads.update', $l) }}">
+              @csrf @method('patch')
+              <input type="hidden" name="show_in_feed" value="{{ $l->show_in_feed ? 0 : 1 }}">
+              <span class="tag {{ $l->show_in_feed ? 'on' : '' }}">{{ $l->show_in_feed ? 'ظاهر في الإشعارات' : 'مش ظاهر في الإشعارات' }}</span>
+              <button class="btn sm" type="submit">{{ $l->show_in_feed ? 'إخفاء' : 'إظهار' }}</button>
+            </form>
           </td>
         </tr>
       @empty
