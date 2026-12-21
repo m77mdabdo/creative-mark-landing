@@ -44,9 +44,15 @@ class ShortFormTest extends TestCase
         $this->assertSame(0, Lead::count());
     }
 
-    public function test_name_in_notifications_only_when_left_ticked(): void
+    public function test_name_in_notifications_only_when_ticked(): void
     {
         $this->postJson('/leads', $this->payload(['showName' => false]))->assertOk();
+        $this->assertFalse(Lead::sole()->show_in_feed);
+    }
+
+    public function test_name_stays_out_of_notifications_when_the_answer_is_missing(): void
+    {
+        $this->postJson('/leads', array_diff_key($this->payload(), ['showName' => 1]))->assertOk();
         $this->assertFalse(Lead::sole()->show_in_feed);
     }
 

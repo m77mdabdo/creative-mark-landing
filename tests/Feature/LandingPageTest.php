@@ -23,7 +23,8 @@ class LandingPageTest extends TestCase
             ->assertSee('محمد العتيبي', false)
             ->assertSee('id="bk"', false)
             ->assertSee('ناوي تبدأ إمتى؟', false)
-            ->assertSee('id="showName" checked', false)
+            ->assertSee('id="showName">', false)   // left empty: the name is shown only when the visitor ticks it
+            ->assertDontSee('id="showName" checked', false)
             ->assertSee('احجز استشارتك المجانية الآن', false)
             ->assertSee('https://wa.me/', false)
             ->assertSee('class="foot"', false)
