@@ -56,3 +56,8 @@ td.n{direction:ltr;text-align:end;white-space:nowrap;font-family:Inter,system-ui
 .errors ul{margin:0;padding-inline-start:18px}
 @media(max-width:640px){.px-two{grid-template-columns:1fr}}
 .ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-family:Inter,ui-monospace,monospace}
+.sec{font-size:16px;margin:22px 0 10px;color:var(--gold3)}
+.num-table td.n,.num-table th:not(:first-child){text-align:center}
+.num-table tr.zero td{color:var(--mut)}
+.num-table tfoot td{font-weight:700;border-top:1px solid var(--line)}
+.num-table{min-width:640px}

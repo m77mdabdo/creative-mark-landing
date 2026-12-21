@@ -62,6 +62,9 @@ class Lead extends Model
                 $q->where($col, $f[$col]);
             }
         }
+        if (filled($f['start'] ?? null)) {
+            $q->where('start_when', $f['start']);
+        }
         if (filled($f['rep'] ?? null)) {
             $q->where('rep_id', (int) $f['rep']);
         }

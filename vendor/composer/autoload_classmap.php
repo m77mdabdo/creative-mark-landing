@@ -35,6 +35,7 @@ return array(
     'App\\Support\\LeadExporter' => $baseDir . '/app/Support/LeadExporter.php',
     'App\\Support\\LeadOptions' => $baseDir . '/app/Support/LeadOptions.php',
     'App\\Support\\LeadScore' => $baseDir . '/app/Support/LeadScore.php',
+    'App\\Support\\LeadStats' => $baseDir . '/app/Support/LeadStats.php',
     'App\\Support\\PhoneNormalizer' => $baseDir . '/app/Support/PhoneNormalizer.php',
     'App\\Support\\XlsxWriter' => $baseDir . '/app/Support/XlsxWriter.php',
     'Attribute' => $vendorDir . '/symfony/polyfill-php80/Resources/stubs/Attribute.php',

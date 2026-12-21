@@ -504,6 +504,7 @@ class ComposerStaticInitdecc89e9a8817844625644292ebb8afa
         'App\\Support\\LeadExporter' => __DIR__ . '/../..' . '/app/Support/LeadExporter.php',
         'App\\Support\\LeadOptions' => __DIR__ . '/../..' . '/app/Support/LeadOptions.php',
         'App\\Support\\LeadScore' => __DIR__ . '/../..' . '/app/Support/LeadScore.php',
+        'App\\Support\\LeadStats' => __DIR__ . '/../..' . '/app/Support/LeadStats.php',
         'App\\Support\\PhoneNormalizer' => __DIR__ . '/../..' . '/app/Support/PhoneNormalizer.php',
         'App\\Support\\XlsxWriter' => __DIR__ . '/../..' . '/app/Support/XlsxWriter.php',
         'Attribute' => __DIR__ . '/..' . '/symfony/polyfill-php80/Resources/stubs/Attribute.php',
