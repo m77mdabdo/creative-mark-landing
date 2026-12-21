@@ -15,7 +15,7 @@ class PixelSettingsRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $clean = fn ($v) => is_string($v) ? trim(preg_replace('/\s+/', '', $v)) : $v;
-        $data = array_map($clean, $this->only(['meta', 'snap', 'tiktok', 'google_ads', 'google_ads_label']));
+        $data = array_map($clean, $this->only(['meta', 'snap', 'tiktok', 'google_ads', 'google_ads_label', 'ga4', 'gsc']));
 
         // Google shows the conversion as "AW-123456789/AbC-D_efG": split it if pasted whole.
         if (! empty($data['google_ads']) && str_contains($data['google_ads'], '/')) {
@@ -28,6 +28,13 @@ class PixelSettingsRequest extends FormRequest
         }
         if (! empty($data['tiktok'])) {
             $data['tiktok'] = strtoupper($data['tiktok']);
+        }
+        if (! empty($data['ga4'])) {
+            $data['ga4'] = strtoupper($data['ga4']);
+        }
+        // Search Console gives the whole tag: keep only what is inside content="…"
+        if (! empty($data['gsc']) && preg_match('/content=["\']([^"\']+)["\']/', $data['gsc'], $m)) {
+            $data['gsc'] = $m[1];
         }
         if (! empty($data['snap'])) {
             $data['snap'] = strtolower($data['snap']);
@@ -43,6 +50,8 @@ class PixelSettingsRequest extends FormRequest
             'tiktok' => ['nullable', 'regex:/^[A-Z0-9]{20}$/'],
             'google_ads' => ['nullable', 'regex:/^AW-\d{9,11}$/'],
             'google_ads_label' => ['nullable', 'required_with:google_ads', 'regex:/^[A-Za-z0-9_-]{6,40}$/'],
+            'ga4' => ['nullable', 'regex:/^G-[A-Z0-9]{6,14}$/'],
+            'gsc' => ['nullable', 'regex:/^[A-Za-z0-9_-]{20,80}$/'],
         ];
     }
 
@@ -55,6 +64,8 @@ class PixelSettingsRequest extends FormRequest
             'google_ads.regex' => 'Google Ads ID شكله كده: AW-123456789',
             'google_ads_label.required_with' => 'لازم Conversion label مع Google Ads ID عشان الحجز يتحسب.',
             'google_ads_label.regex' => 'Conversion label حروف وأرقام إنجليزي (6–40).',
+            'ga4.regex' => 'GA4 Measurement ID شكله كده: G-XXXXXXXXXX',
+            'gsc.regex' => 'كود Search Console هو اللي جوه content="…" في الـ meta tag (حروف وأرقام).',
         ];
     }
 }

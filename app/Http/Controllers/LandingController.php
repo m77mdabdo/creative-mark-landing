@@ -63,6 +63,7 @@ class LandingController extends Controller
                 'tokenUrl' => route('leads.token', absolute: false),
                 'wa' => config('landing.wa_number'),
                 'adsLabel' => $px['google_ads'] && $px['google_ads_label'] ? $px['google_ads'].'/'.$px['google_ads_label'] : null,
+                'ga4' => $px['ga4'],
                 'lang' => $lang,
             ],
             'i18n' => __('v2.js') + [   // the words the page's scripts write

@@ -112,6 +112,7 @@ function track(id) {
   try { window.snaptr && snaptr('track', 'SIGN_UP', {client_dedup_id: id}); } catch (e) {}
   try { window.ttq && ttq.track('SubmitForm', {event_id: id}); } catch (e) {}
   try { window.gtag && CFG.adsLabel && gtag('event', 'conversion', {send_to: CFG.adsLabel, transaction_id: id}); } catch (e) {}
+  try { window.gtag && CFG.ga4 && gtag('event', 'generate_lead', {send_to: CFG.ga4, transaction_id: id, lead_source: 'landing_form'}); } catch (e) {}
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('a[href^="https://wa.me/"]')) return;

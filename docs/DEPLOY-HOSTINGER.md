@@ -90,3 +90,22 @@ SHEETS_WEBHOOK_SECRET=...
 META_PIXEL_ID= / SNAP_PIXEL_ID= / TIKTOK_PIXEL_ID= / GOOGLE_ADS_ID= / GOOGLE_ADS_LABEL=
 ```
 Booking notifications show new bookings only from `LANDING_ACTIVITY_SINCE` (set it to the launch day, YYYY-MM-DD).
+
+## Ads, analytics and Search Console (all off until filled in)
+
+Everything below is set from the dashboard (`/admin/pixels`) except the Meta access token, which stays in `.env`.
+
+| What | Where to put it | Where to find it |
+|---|---|---|
+| Meta / TikTok / Snap / Google Ads IDs | `/admin/pixels` | each card on that page says where |
+| GA4 Measurement ID (`G-…`) | `/admin/pixels` | GA4 → Admin → Data streams → Web stream |
+| Search Console HTML tag | `/admin/pixels` (paste the whole `<meta …>` tag) | Search Console → Add property → URL prefix → HTML tag; then Verify and submit `sitemap.xml` |
+| Meta Conversions API token | `.env` → `META_CAPI_TOKEN=` | Events Manager → the pixel → Settings → Conversions API → Generate access token |
+| Meta test code (optional) | `.env` → `META_CAPI_TEST_CODE=` | Events Manager → Test events; remove it once events show there |
+
+The platforms' scripts load only after the page has finished loading, so they do not slow it. The Conversions API
+sends each booking from the server with the same event id as the browser pixel (Meta keeps one), retries every minute
+(`leads:send-meta`, already in the scheduler) and never makes the booking wait.
+
+Check on your computer: `python3 scripts/pixels_e2e.py` (app on `127.0.0.1:8099` with test IDs saved) checks every
+event without contacting any platform.

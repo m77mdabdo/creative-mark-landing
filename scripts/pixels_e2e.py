@@ -79,16 +79,19 @@ async def run(lang='', width=390, fail=False):
         'page': f'/{lang} @{width}px' + (' (booking refused)' if fail else ''),
         'scripts fetched after load': after_load,
         'each platform script fetched once': {k: hits.count(k) for k in FAKE},
-        'PageView': [count(events, 'meta', 'PageView'), count(events, 'tiktok', '"page"'), count(events, 'snap', 'PAGE_VIEW'), count(events, 'google', '"config"')],
+        'PageView': [count(events, 'meta', 'PageView'), count(events, 'tiktok', '"page"'), count(events, 'snap', 'PAGE_VIEW'), count(events, 'google', '"config"', 'AW-')],
+        'GA4 config': count(events, 'google', '"config"', 'G-'),
         'booking code': code or None,
         'Lead': [count(events, 'meta', 'Lead'), count(events, 'tiktok', 'SubmitForm'), count(events, 'snap', 'SIGN_UP'), count(events, 'google', 'conversion')],
-        'Lead carries the code': bool(code) and all(count(events, p, code) == 1 for p in ['meta', 'tiktok', 'snap', 'google']),
+        'GA4 generate_lead': count(events, 'google', 'generate_lead'),
+        'Lead carries the code': bool(code) and all(count(events, p, code) == 1 for p in ['meta', 'tiktok', 'snap']) and count(events, 'google', code) == 2,
         'Contact (WhatsApp)': [count(events, 'meta', 'Contact'), count(events, 'tiktok', 'Contact'), count(events, 'snap', 'CUSTOM_EVENT_1'), count(events, 'google', 'whatsapp')],
         'page errors': errors,
     }
     ok = (all(after_load.values()) and all(v == 1 for v in res['each platform script fetched once'].values())
-          and res['PageView'] == [1, 1, 1, 1] and res['Contact (WhatsApp)'] == [1, 1, 1, 1] and not errors
-          and ((res['Lead'] == [0, 0, 0, 0] and not code) if fail else (res['Lead'] == [1, 1, 1, 1] and res['Lead carries the code'])))
+          and res['PageView'] == [1, 1, 1, 1] and res['GA4 config'] == 1 and res['Contact (WhatsApp)'] == [1, 1, 1, 1] and not errors
+          and ((res['Lead'] == [0, 0, 0, 0] and res['GA4 generate_lead'] == 0 and not code) if fail
+               else (res['Lead'] == [1, 1, 1, 1] and res['GA4 generate_lead'] == 1 and res['Lead carries the code'])))
     res['PASS'] = ok
     return res
 
