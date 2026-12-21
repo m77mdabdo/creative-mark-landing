@@ -41,6 +41,13 @@ class LeadController extends Controller
                         Log::warning('sheet sync after lead failed', ['lead' => $id, 'e' => $e->getMessage()]);
                     }
                 }
+                if (self::answersBeforeAfterwork()) {
+                    try {
+                        app(\App\Services\MetaConversions::class)->sendPending(limit: 100);
+                    } catch (\Throwable $e) {
+                        Log::warning('meta capi after lead failed', ['lead' => $id, 'e' => class_basename($e)]);
+                    }
+                }
                 if ($to = config('landing.notify_email')) {
                     try {
                         Mail::to($to)->send(new NewLeadMail(\App\Models\Lead::with('rep')->find($id)));

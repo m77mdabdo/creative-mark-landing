@@ -61,6 +61,9 @@ class StoreLeadRequest extends FormRequest
             'utm_content' => [...$opt, 'max:150'],
             'utm_term' => [...$opt, 'max:150'],
             'clickId' => [...$opt, 'max:300'],
+            // Meta's own browser ids (cookies _fbp / _fbc), only in Meta's format
+            'fbp' => [...$opt, 'max:100', 'regex:/^fb\.\d\.\d{10,13}\.\d{5,25}$/'],
+            'fbc' => [...$opt, 'max:400', 'regex:/^fb\.\d\.\d{10,13}\.[A-Za-z0-9_\-.]{10,380}$/'],
             'page' => [...$opt, 'max:500'],
             'referrer' => [...$opt, 'max:500'],
             'ua' => [...$opt, 'max:1000'],

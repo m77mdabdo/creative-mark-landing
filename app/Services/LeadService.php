@@ -59,6 +59,8 @@ class LeadService
                     'utm_content' => $d['utm_content'] ?? null,
                     'utm_term' => $d['utm_term'] ?? null,
                     'click_id' => $d['clickId'] ?? null,
+                    'fbp' => $d['fbp'] ?? null,
+                    'fbc' => $d['fbc'] ?? null,
                     'page_url' => $d['page'] ?? null,
                     'referrer' => $d['referrer'] ?? null,
                     'device' => ($d['device'] ?? '') === 'mobile' ? 'mobile' : 'desktop',
