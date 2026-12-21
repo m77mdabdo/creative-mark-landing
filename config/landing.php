@@ -40,6 +40,15 @@ return [
         'timeout' => 20,
     ],
 
+    // Meta Conversions API. Off until META_CAPI_TOKEN is set (Events Manager → the pixel → Settings → Conversions API →
+    // Generate access token) and the Meta Pixel ID is saved in the dashboard. META_CAPI_TEST_CODE: optional, for
+    // Events Manager → Test events; remove it once the events show there.
+    'meta_capi' => [
+        'token' => env('META_CAPI_TOKEN'),
+        'version' => env('META_CAPI_VERSION', 'v26.0'),
+        'test_code' => env('META_CAPI_TEST_CODE'),
+    ],
+
     'pixels' => [
         'meta' => env('META_PIXEL_ID'),
         'tiktok' => env('TIKTOK_PIXEL_ID'),

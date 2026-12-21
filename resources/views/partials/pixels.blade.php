@@ -1,5 +1,5 @@
 @php($px = \App\Models\Setting::pixels())
-@if($px['meta'] || $px['tiktok'] || $px['snap'] || $px['google_ads'])
+@if($px['meta'] || $px['tiktok'] || $px['snap'] || $px['google_ads'] || $px['ga4'])
 {{-- Each platform's tiny queue is set up now, so no event is ever lost; their big scripts are fetched only once the page
      has loaded and the browser is idle, so they never slow the first paint, the form or the scroll. --}}
 <script>
@@ -13,8 +13,11 @@ window.cmPx=function(src){var go=function(){var s=document.createElement('script
 @if($px['snap'])
 (function(e){if(e.snaptr)return;var a=e.snaptr=function(){a.handleRequest?a.handleRequest.apply(a,arguments):a.queue.push(arguments)};a.queue=[]})(window);snaptr('init',@json($px['snap']));snaptr('track','PAGE_VIEW');cmPx('https://sc-static.net/scevent.min.js');
 @endif
-@if($px['google_ads'])
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',@json($px['google_ads']));cmPx('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(@json($px['google_ads'])));
+@if($px['google_ads'] || $px['ga4'])
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());
+@if($px['ga4'])gtag('config',@json($px['ga4']));@endif
+@if($px['google_ads'])gtag('config',@json($px['google_ads']));@endif
+cmPx('https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(@json($px['ga4'] ?: $px['google_ads'])));
 @endif
 </script>
 @endif

@@ -15,7 +15,7 @@ class Setting extends Model
 
     protected $fillable = ['key', 'value'];
 
-    public const PIXELS = ['meta', 'snap', 'tiktok', 'google_ads', 'google_ads_label'];
+    public const PIXELS = ['meta', 'snap', 'tiktok', 'google_ads', 'google_ads_label', 'ga4', 'gsc'];
 
     /**
      * Pixel IDs in use: what was saved from the dashboard, otherwise what .env says.

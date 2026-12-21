@@ -1,4 +1,6 @@
 {{-- Search and sharing: description, canonical + both languages, the card WhatsApp / social apps show, company details. --}}
+@if($gsc = \App\Models\Setting::pixels()['gsc'])<meta name="google-site-verification" content="{{ $gsc }}">
+@endif
 <meta name="description" content="{{ $description }}">
 @if (config('landing.noindex'))<meta name="robots" content="noindex, follow">@endif
 <meta name="theme-color" content="#050505">

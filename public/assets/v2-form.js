@@ -23,7 +23,8 @@ const qs = new URLSearchParams(location.search);
 const attr = store.get(SS, 'cm-attr', {});
 ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(k => { if (qs.get(k)) attr[k] = qs.get(k).slice(0, 150); });
 const clickKey = ['fbclid', 'ttclid', 'ScCid', 'gclid'].find(k => qs.get(k));
-if (clickKey) { attr.clickId = qs.get(clickKey).slice(0, 300); attr.clickKey = clickKey; }
+if (clickKey) { attr.clickId = qs.get(clickKey).slice(0, 300); attr.clickKey = clickKey; attr.at = Date.now(); }
+const cookie = n => { const m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]).slice(0, 400) : undefined; };
 if (!('referrer' in attr)) attr.referrer = document.referrer.slice(0, 500);
 if (!attr.landing) attr.landing = location.href.slice(0, 500);
 store.set(SS, 'cm-attr', attr);
@@ -111,6 +112,7 @@ function track(id) {
   try { window.snaptr && snaptr('track', 'SIGN_UP', {client_dedup_id: id}); } catch (e) {}
   try { window.ttq && ttq.track('SubmitForm', {event_id: id}); } catch (e) {}
   try { window.gtag && CFG.adsLabel && gtag('event', 'conversion', {send_to: CFG.adsLabel, transaction_id: id}); } catch (e) {}
+  try { window.gtag && CFG.ga4 && gtag('event', 'generate_lead', {send_to: CFG.ga4, transaction_id: id, lead_source: 'landing_form'}); } catch (e) {}
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('a[href^="https://wa.me/"]')) return;
@@ -175,7 +177,8 @@ form.addEventListener('submit', async e => {
     lang: LANG, source: source(), page: (attr.landing || location.href).slice(0, 500),
     device: matchMedia('(max-width: 820px)').matches ? 'mobile' : 'desktop', ua: navigator.userAgent.slice(0, 300),
     utm_source: attr.utm_source, utm_medium: attr.utm_medium, utm_campaign: attr.utm_campaign, utm_content: attr.utm_content, utm_term: attr.utm_term,
-    clickId: attr.clickId, referrer: attr.referrer
+    clickId: attr.clickId, referrer: attr.referrer,
+    fbp: cookie('_fbp'), fbc: cookie('_fbc') || (attr.clickKey === 'fbclid' ? 'fb.1.' + (attr.at || Date.now()) + '.' + attr.clickId : undefined)
   };
 
   sending = true; er.textContent = '';

@@ -3,7 +3,7 @@
         'name' => 'creative-mark/landing',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '6f4b79d4da5652fd2deb9e80240b774e032e00be',
+        'reference' => 'c1ff090118170200cea1d8afe3f7c3027e9675e3',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'creative-mark/landing' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '6f4b79d4da5652fd2deb9e80240b774e032e00be',
+            'reference' => 'c1ff090118170200cea1d8afe3f7c3027e9675e3',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
