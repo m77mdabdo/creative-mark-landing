@@ -73,7 +73,7 @@
           <p class="f-err" id="act-e"></p>
         </div>
 
-        <label class="check"><input type="checkbox" id="showName" checked><span>{{ __('v2.f_show') }}</span></label>
+        <label class="check"><input type="checkbox" id="showName"><span>{{ __('v2.f_show') }}</span></label>
 
         {{-- left empty by people; bots that fill every field are answered "ok" and nothing is saved --}}
         <div class="hp" aria-hidden="true"><label for="site">Website</label><input id="site" name="site" tabindex="-1" autocomplete="off"></div>
